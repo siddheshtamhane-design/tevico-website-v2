@@ -45,20 +45,28 @@ function TileBuild() {
 // the app is laid out at this desktop-ish size, then scaled to the window's width
 const CANVAS_W = 712;
 const CANVAS_H = 400; // 16:9 widescreen
+// phones: a narrower 4:3 page, so the app is shrunk less and its text stays readable
+const NARROW_AT = 520; // window width (px) below which the phone layout is used
+const PHONE_W = 440;
+const PHONE_H = 330;
 
 /** A browser window: tab strip, address bar, then the page. The frame is frosted glass; the page is solid. */
 type Layer = { key: string; node: ReactNode; className?: string };
 function BrowserScreen({ path, tab, layers, overlay }: { path: string; tab: string; layers: Layer[]; overlay?: ReactNode }) {
   const screen = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [width, setWidth] = useState(CANVAS_W);
 
   useEffect(() => {
     const el = screen.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / CANVAS_W));
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  const narrow = width < NARROW_AT;
+  const cw = narrow ? PHONE_W : CANVAS_W;
+  const ch = narrow ? PHONE_H : CANVAS_H;
 
   return (
     <div className="overflow-hidden bg-white/45 ring-1 ring-white/80 backdrop-blur-xl backdrop-saturate-150">
@@ -90,13 +98,13 @@ function BrowserScreen({ path, tab, layers, overlay }: { path: string; tab: stri
         <span className="size-5 shrink-0 rounded-full bg-primary-20 ring-1 ring-primary-50" />
       </div>
       {/* the page, 16:10 */}
-      <div ref={screen} className="relative aspect-[16/9] w-full overflow-hidden bg-white">
+      <div ref={screen} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: `${cw} / ${ch}` }}>
         {/* new page underneath, the tile cover over it, the old page on top fading away */}
         {layers.map((l) => (
           <div key={l.key} className={`absolute inset-0 bg-white ${l.className ?? ""}`}>
             <div
               className="absolute left-0 top-0 origin-top-left [&>div]:flex [&>div]:h-full [&>div]:flex-col [&>div]:shadow-none [&>div>div:last-child]:flex-1"
-              style={{ width: CANVAS_W, height: CANVAS_H, transform: `scale(${scale})` }}
+              style={{ width: cw, height: ch, transform: `scale(${width / cw})` }}
             >
               {l.node}
             </div>

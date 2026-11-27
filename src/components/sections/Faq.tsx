@@ -112,7 +112,7 @@ export function Faq({ items = FAQS, className = "" }: { items?: FaqItem[]; class
         </div>
         <p className="mt-8 text-center text-sm text-muted">
           Still have a question?{" "}
-          <Link href="mailto:connect@tevi.co" className="inline-flex items-center gap-1 font-semibold text-secondary underline">
+          <Link href="mailto:connect@tevi.co" className="inline-flex min-h-11 items-center gap-1 font-semibold text-secondary underline">
             Talk to us <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </p>

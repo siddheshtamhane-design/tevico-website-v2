@@ -97,7 +97,7 @@ export function FiveSteps() {
                   <p className="mt-1 max-w-md text-sm text-muted">{s.body}</p>
                 </div>
               </div>
-              <div aria-hidden className="pl-15 md:pl-0">
+              <div aria-hidden>
                 {s.visual}
               </div>
             </li>

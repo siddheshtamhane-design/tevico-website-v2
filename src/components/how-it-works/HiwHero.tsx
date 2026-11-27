@@ -219,7 +219,7 @@ function StageDiamond() {
         <p className="mt-0.5 text-sm text-muted">{caption}</p>
       </div>
 
-      <div className="relative mt-4 flex gap-2.5" role="tablist" aria-label="What Tevico does">
+      <div className="relative mt-4 flex gap-5" role="tablist" aria-label="What Tevico does">
         {STAGES.map((s, i) => (
           <button
             key={s.label}
@@ -228,7 +228,8 @@ function StageDiamond() {
             aria-selected={i === active}
             aria-label={s.label}
             onClick={() => go(i)}
-            className={`size-2.5 rotate-45 border transition-colors ${
+            // the after: layer widens the touch area to about 34 px without changing the look
+            className={`relative size-2.5 rotate-45 border transition-colors after:absolute after:-inset-3 after:content-[''] ${
               i === active ? "border-primary bg-primary" : "border-subtle bg-transparent hover:border-primary"
             }`}
           />
@@ -252,13 +253,13 @@ export function HiwHero() {
             <Link
               href="/"
               aria-label="Back to home"
-              className="flex size-8 items-center justify-center rounded-full bg-background ring-1 ring-border transition hover:text-secondary hover:ring-primary-50"
+              className="flex size-11 items-center justify-center rounded-full bg-background ring-1 ring-border sm:size-8 transition hover:text-secondary hover:ring-primary-50"
             >
               <ArrowLeft className="size-3.5" aria-hidden />
             </Link>
             <ol className="flex items-center gap-1.5">
               <li>
-                <Link href="/" className="text-muted underline hover:text-secondary">
+                <Link href="/" className="inline-flex min-h-11 items-center text-muted underline hover:text-secondary">
                   Home
                 </Link>
               </li>

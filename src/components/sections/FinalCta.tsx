@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/Container";
 const STEPS = ["Sign up — free plan", "Connect your accounts — read-only", "We take it from there"];
 
 /*
- * Starfield: a cluster of stars drifting left → right behind the content, in three depths
+ * Starfield: a cluster of stars riding one collective wave that travels left → right behind the content, in three depths
  * (far = small, dim, slow; near = larger, brighter, faster). Each layer is one 1000×400 tile drawn
  * twice side by side and slid by half its width, so the drift loops without a seam.
  * Positions come from a seeded generator so server and client render the same stars.
@@ -21,15 +21,20 @@ function rng(seed: number) {
 }
 
 type Star = { x: number; y: number; r: number; o: number; tw: boolean };
+// the wave the stars ride on: two full swells across one tile, so the loop stays seamless
+const WAVE_AMP = 85;
+const waveY = (x: number) => BAND_Y + WAVE_AMP * Math.sin((x / TILE_W) * Math.PI * 4);
+
 function makeStars(count: number, seed: number, rMin: number, rMax: number, spread: number): Star[] {
   const rand = rng(seed);
   return Array.from({ length: count }, () => {
-    // most stars crowd the band (sum of randoms ≈ bell curve), a few scatter across the sky
-    const inBand = rand() < 0.75;
-    const dy = inBand ? (rand() + rand() + rand() - 1.5) * spread : (rand() - 0.5) * TILE_H;
+    // nearly every star rides the wave (sum of randoms ≈ bell curve around it); a few stray across the sky
+    const x = rand() * TILE_W;
+    const onWave = rand() < 0.92;
+    const y = onWave ? waveY(x) + (rand() + rand() + rand() - 1.5) * spread : rand() * TILE_H;
     return {
-      x: rand() * TILE_W,
-      y: Math.min(TILE_H - 2, Math.max(2, BAND_Y + dy)),
+      x,
+      y: Math.min(TILE_H - 2, Math.max(2, y)),
       r: rMin + rand() * (rMax - rMin),
       o: 0.35 + rand() * 0.65,
       tw: rand() < 0.06, // only a few stars ever blink
@@ -37,10 +42,13 @@ function makeStars(count: number, seed: number, rMin: number, rMax: number, spre
   });
 }
 
+// all layers travel together so the wave stays one collective ribbon; depth comes from size and
+// brightness (far = small and dim, tightly packed; near = larger, brighter, looser)
+const WAVE_DUR = 60;
 const LAYERS = [
-  { stars: makeStars(240, 11, 0.45, 0.9, 90), dur: 110, opacity: 0.6 }, // far
-  { stars: makeStars(110, 23, 0.8, 1.4, 110), dur: 70, opacity: 0.85 }, // middle
-  { stars: makeStars(40, 37, 1.2, 2.1, 140), dur: 42, opacity: 1 }, // near
+  { stars: makeStars(260, 11, 0.45, 0.9, 34), dur: WAVE_DUR, opacity: 0.6 }, // far
+  { stars: makeStars(120, 23, 0.8, 1.4, 46), dur: WAVE_DUR, opacity: 0.85 }, // middle
+  { stars: makeStars(40, 37, 1.2, 2.1, 60), dur: WAVE_DUR, opacity: 1 }, // near
 ];
 
 function StarTile({ stars }: { stars: Star[] }) {
@@ -65,7 +73,7 @@ function StarTile({ stars }: { stars: Star[] }) {
 
 function Starfield() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div aria-hidden className="tv-sway pointer-events-none absolute inset-0 -z-10">
       {LAYERS.map((l, i) => (
         <div key={i} className="absolute inset-0 overflow-hidden" style={{ opacity: l.opacity }}>
           <div className="tv-drift flex h-full w-[200%]" style={{ animationDuration: `${l.dur}s` }}>
@@ -104,7 +112,7 @@ export function FinalCta() {
               Talk to us
             </Link>
           </div>
-          <ol className="mt-10 flex flex-col items-center gap-3 text-sm font-semibold text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.85)] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6">
+          <ol className="mx-auto mt-10 flex w-fit flex-col items-start gap-3 text-left text-sm font-semibold sm:w-auto sm:items-center text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.85)] sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6">
             {STEPS.map((s, i) => (
               <li key={s} className="flex items-center gap-2">
                 <span className="flex size-7 items-center justify-center bg-white/15 text-[11px] font-bold text-[#6FE3D7] [text-shadow:none]">

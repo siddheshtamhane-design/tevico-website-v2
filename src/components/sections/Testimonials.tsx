@@ -77,7 +77,7 @@ const SPECKS = [
 /** One glass card. Fixed width; the row stretches every card to the tallest, so all match. */
 function GlassCard({ t }: { t: Testimonial }) {
   return (
-    <figure className="relative isolate flex h-full w-[320px] flex-col overflow-hidden border border-white/20 bg-[linear-gradient(160deg,rgb(255_255_255/0.09),rgb(255_255_255/0.02)_45%,rgb(255_255_255/0.05))] p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] sm:w-[360px] sm:p-6">
+    <figure className="relative isolate flex h-full w-[288px] flex-col overflow-hidden border border-white/20 bg-[linear-gradient(160deg,rgb(255_255_255/0.09),rgb(255_255_255/0.02)_45%,rgb(255_255_255/0.05))] p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] sm:w-[360px] sm:p-6">
       {/* light falling across the glass from the lower right */}
       <span
         aria-hidden

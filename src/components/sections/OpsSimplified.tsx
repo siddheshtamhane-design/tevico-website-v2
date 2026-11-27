@@ -394,7 +394,7 @@ export function OpsSimplified() {
               <p className="mt-5 text-xs font-semibold uppercase tracking-[0.08em] text-secondary">{p.eyebrow}</p>
               <h3 className="mt-1 text-xl [&_strong]:font-bold [&_strong]:text-secondary">{p.title}</h3>
               <p className="mt-2 flex-1 text-[15px] text-muted">{p.body}</p>
-              <Link href={p.href} className="mt-6 inline-flex items-center gap-1 text-sm font-semibold text-secondary hover:underline">
+              <Link href={p.href} className="-my-2 mt-4 inline-flex min-h-11 items-center gap-1 self-start py-2 text-sm font-semibold text-secondary hover:underline">
                 {p.cta} <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             </article>

@@ -20,7 +20,7 @@ const SOCIALS = [
   { label: "in", name: "Tevico on LinkedIn", href: "#" },
 ];
 
-// Tevico teal footer (light → deep teal gradient, the logomark's teals): dark ink text (≈ 9:1 on the teal), white tiles for the logos, cursor torch in white.
+// Tevico teal footer (light → deep teal gradient, the logomark's teals): dark ink text (≈ 9:1 on the teal), cursor torch in white.
 export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-[linear-gradient(135deg,#7AE6DB_0%,#4CCBBF_45%,#19AB9D_100%)] pt-14 text-sm text-[#00303D]">
@@ -28,27 +28,25 @@ export function Footer() {
       <Container className="relative">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[2fr_1fr_1.5fr]">
           <div>
-            {/* the wordmark's teal "co" needs a white tile to show on the teal footer */}
-            <span className="inline-flex bg-white px-3 py-2 shadow-[0_6px_18px_-8px_rgb(0_48_61/0.45)]">
-              <Logo />
-            </span>
+            <Logo />
             <p className="mt-4 max-w-64 text-sm font-medium">Your Ops. Our outcome.</p>
             <a
               href="https://comprinno.net"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2.5 rounded-tv bg-white px-3 py-2 text-xs font-medium text-foreground/80 shadow-[0_6px_18px_-8px_rgb(0_48_61/0.45)] transition hover:-translate-y-0.5"
+              className="mt-3 inline-flex min-h-11 items-center gap-2.5 text-xs font-medium transition hover:-translate-y-0.5"
             >
               A product of
-              <Image src="/images/brand/comprinno-logo.webp" alt="Comprinno" width={600} height={125} className="h-4 w-auto" />
+              {/* the logo file has a white background baked in; multiply drops it onto the teal */}
+              <Image src="/images/brand/comprinno-logo.webp" alt="Comprinno" width={600} height={125} className="h-4 w-auto mix-blend-multiply" />
             </a>
-            <ul className="mt-5 flex gap-2">
+            <ul className="mt-2 -ml-3.5 flex">
               {SOCIALS.map((s) => (
                 <li key={s.label}>
                   <Link
                     href={s.href}
                     aria-label={s.name}
-                    className="flex size-8 items-center justify-center rounded-tv bg-white text-xs font-semibold text-[#00303D] transition hover:bg-[#00303D] hover:text-white"
+                    className="flex size-11 items-center justify-center text-xs font-semibold transition hover:text-black hover:underline"
                   >
                     {s.label}
                   </Link>
@@ -59,10 +57,10 @@ export function Footer() {
 
           <nav aria-label="Quick links">
             <h3 className="font-bold">Quick links</h3>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-2.5 space-y-0.5">
               {QUICK_LINKS.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="font-medium underline-offset-4 hover:text-black hover:underline">
+                  <Link href={l.href} className="inline-block py-2 font-medium underline-offset-4 hover:text-black hover:underline">
                     {l.label}
                   </Link>
                 </li>

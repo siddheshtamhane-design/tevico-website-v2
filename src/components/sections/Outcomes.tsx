@@ -50,7 +50,7 @@ export function Outcomes() {
             </span>
             <p className="text-[15px] font-semibold leading-snug">Trusted to keep your cloud secure and compliant</p>
             <h2 className="text-balance text-[28px] font-normal leading-tight tracking-[-0.02em]">
-              <strong className="font-bold text-primary">Outcomes</strong> we own, on every cloud we run.
+              <strong className="font-bold text-[#0088F8]">Outcomes</strong> we own, on every cloud we run.
             </h2>
             {/* the expert team behind the platform */}
             <div className="mt-2 w-full border-t border-white/10 pt-4">
