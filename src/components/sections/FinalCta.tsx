@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 const STEPS = ["Sign up — free plan", "Connect your accounts — read-only", "We take it from there"];
 
@@ -11,6 +12,7 @@ export function FinalCta() {
       {/* full width, end to end, sitting directly on the footer */}
       <div>
         <div className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FCFC_18%,#F0FAF8_40%,#EAF8F5_62%,#E2F6F3_82%,#DBF4F2_100%)] px-5 py-16 text-center text-foreground sm:px-10 sm:py-24">
+          <Eyebrow>Get started</Eyebrow>
           <h2 className="text-balance text-3xl font-medium tracking-tight text-[#0B1F26] sm:text-4xl lg:text-5xl">
             Make your cloud <strong className="font-bold text-secondary">our job.</strong>
           </h2>

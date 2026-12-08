@@ -1,6 +1,7 @@
 import { Activity, Settings2, Users, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { IconTile } from "@/components/ui/IconTile";
 
 const POINTS: { title: string; body: string; Icon: LucideIcon }[] = [
   {
@@ -25,6 +26,7 @@ export function WhyManaged() {
     <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
+          eyebrow="Why managed"
           title={
             <>
               Why <strong>Managed Services?</strong>
@@ -38,9 +40,7 @@ export function WhyManaged() {
               // a soft Tevico-teal wash rising from the bottom-left corner
               className="tv-card tv-pillar !bg-[radial-gradient(ellipse_120%_110%_at_0%_100%,rgb(76_203_191/0.22),rgb(76_203_191/0.07)_45%,transparent_75%)] p-6 sm:p-8"
             >
-              <span className="tv-ico tv-ico-solid flex size-11 items-center justify-center bg-primary text-white">
-                <Icon className="tv-ico-pop size-5" strokeWidth={1.7} aria-hidden />
-              </span>
+              <IconTile Icon={Icon} />
               <h3 className="mt-5 text-base font-semibold sm:text-lg">{title}</h3>
               <p className="mt-2 text-sm text-foreground/75">{body}</p>
             </li>

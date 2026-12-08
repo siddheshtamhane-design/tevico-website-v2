@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Infinity as InfinityIcon, LayoutGrid, Users } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Torch } from "@/components/ui/Torch";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 /*
  * "___Ops Simplified" — ported from the lo-fi wireframe (Tevico Website — Lo-fi Wireframes.html).
@@ -89,7 +90,7 @@ const PILLARS = [
     ),
     body: "Proven methods for running cloud, brought into your team on day one.",
     cta: "See how it runs",
-    href: "#how-it-works", // the 3-step process
+    href: "#our-process", // the 3-step process
   },
   {
     icon: Users,
@@ -223,11 +224,7 @@ export function OpsSimplified() {
       <Container>
         <div className="mx-auto max-w-3xl text-center">
           {/* eyebrow, same style as SectionHeading's ("How it works") */}
-          <p className="mb-3 flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.14em] text-secondary">
-            <span aria-hidden className="h-px w-8 bg-secondary/50" />
-            Your
-            <span aria-hidden className="h-px w-8 bg-secondary/50" />
-          </p>
+          <Eyebrow>Your</Eyebrow>
           <h2 className="text-3xl tracking-tight sm:text-4xl lg:text-5xl">
             <span className="sr-only">
               CloudOps, DevOps, FinOps, SecOps, SysOps, DataOps, MLOps, AIOps and RegOps simplified

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, CircleCheck, HeartHandshake, Minus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
+import { IconTile } from "@/components/ui/IconTile";
 
 /* Plan content from the lo-fi pricing page (Nov 2026). */
 type Plan = {
@@ -268,9 +269,7 @@ export function Plans() {
         ) : (
           <article className="tv-card tv-pillar tv-pillar-loop mx-auto mt-12 grid max-w-4xl gap-8 p-6 sm:p-10 md:grid-cols-[1fr_1.2fr]">
             <div>
-              <span className="tv-ico tv-ico-solid flex size-11 items-center justify-center bg-primary text-white">
-                <HeartHandshake className="tv-ico-pop size-5" strokeWidth={1.7} aria-hidden />
-              </span>
+              <IconTile Icon={HeartHandshake} />
               <h3 className="mt-5 text-xl font-bold">Managed Services</h3>
               <p className="mt-2 text-sm text-foreground/80">
                 Comprinno’s team runs Tevico with you, so your cloud is looked after end to end.

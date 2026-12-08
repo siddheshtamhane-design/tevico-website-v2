@@ -10,7 +10,7 @@ const QUICK_LINKS = [
   { label: "Solutions", href: "#" },
   { label: "Pricing", href: "/pricing" },
   { label: "Resources", href: "/resources/case-studies" },
-  { label: "Contact us", href: "#" },
+  { label: "Contact us", href: "/contact" },
 ];
 
 const LINKEDIN_URL = "https://www.linkedin.com/showcase/tevico/home/";

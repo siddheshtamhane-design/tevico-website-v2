@@ -457,6 +457,11 @@ body {
 
 /* Small icons on their own (icon buttons, links): a quick pop on hover — the same micro animation the
    card icons play. Cards use .tv-pillar (lift + teal shockwave) and .tv-ico-pop inside. */
+/* IconTile: the one small icon box for every internal page. Pale teal at rest; on its card's hover it fills
+   teal, the icon turns white and pops (the pop is .tv-ico-pop above). */
+.tv-icotile { background: var(--primary-20); color: var(--secondary); transition: background-color .3s ease, color .3s ease; }
+.tv-pillar:hover .tv-icotile,
+.tv-pillar.is-active .tv-icotile { background: var(--primary); color: #fff; }
 .tv-ico-hover:hover svg { animation: tvIcoPop .6s cubic-bezier(.34,1.56,.64,1) both; }
 @media (prefers-reduced-motion: reduce) { .tv-ico-hover:hover svg { animation: none; } }
 
@@ -551,53 +556,65 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .tv-pillar-loop:hover::before, .tv-pillar-loop:hover::after { animation: none; } }
 
-/* Hero halftone: one texture across the hero, a soft colour wash plus a dot screen. It's strongest in the
-   top-left corner, fading out toward the middle; a very subtle wave passes through it. */
-.tv-halftone {
-  --ht-colors:
-    radial-gradient(60% 62% at 0% 0%, rgb(25 171 157 / 0.8), transparent 70%),
-    radial-gradient(42% 30% at 34% 0%, rgb(0 136 248 / 0.42), transparent 72%),
-    radial-gradient(26% 40% at 0% 46%, rgb(0 136 248 / 0.28), transparent 72%),
-    radial-gradient(75% 80% at 0% 0%, rgb(76 203 191 / 0.5), transparent 80%);
-  --ht-shape:
-    radial-gradient(70% 80% at 0% 0%, #000 12%, rgb(0 0 0 / 0.55) 40%, transparent 75%);
-  -webkit-mask-image: var(--ht-shape);
-  mask-image: var(--ht-shape);
+/* Hero light: long, heavily blurred beams falling diagonally from the top-left corner, like soft light
+   through a window. Two teal + one teal streak (~60%) and one blue (~40%); pale, and drifting very slowly. */
+.tv-beam {
+  position: absolute;
+  top: -18%;
+  left: -12%;
+  border-radius: 9999px;
+  transform-origin: 0% 0%;
+  will-change: transform, opacity;
 }
-.tv-halftone-wash {
-  background: var(--ht-colors);
-  opacity: 0.35;
-  filter: blur(24px);
+.tv-beam-a { /* broad teal wash */
+  width: 108%; height: 44%;
+  background: radial-gradient(closest-side, rgb(76 203 191 / 0.34), rgb(76 203 191 / 0.12) 55%, transparent);
+  filter: blur(70px);
+  transform: rotate(27deg);
+  animation: tvBeamA 22s ease-in-out infinite alternate;
 }
-.tv-halftone-dots,
-.tv-halftone-wave {
-  -webkit-mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px);
-  mask-image: radial-gradient(circle, #000 1.3px, transparent 1.9px);
-  -webkit-mask-size: 6px 6px;
-  mask-size: 6px 6px;
+.tv-beam-b { /* Comprinno blue, alongside */
+  width: 98%; height: 28%;
+  top: -6%; left: -16%;
+  background: radial-gradient(closest-side, rgb(0 136 248 / 0.18), rgb(0 136 248 / 0.06) 55%, transparent);
+  filter: blur(60px);
+  transform: rotate(33deg);
+  animation: tvBeamB 26s ease-in-out infinite alternate;
 }
-.tv-halftone-dots {
-  background: var(--ht-colors);
+.tv-beam-c { /* a slimmer, brighter teal shaft */
+  width: 96%; height: 8%;
+  top: -4%;
+  background: linear-gradient(90deg, rgb(76 203 191 / 0.4), rgb(76 203 191 / 0.12) 55%, transparent);
+  filter: blur(26px);
+  transform: rotate(29deg);
+  animation: tvBeamC 18s ease-in-out infinite alternate;
 }
-/* the wave: a soft diagonal band that brightens the same dots as it sweeps top-left → bottom-right */
-.tv-halftone-wave {
-  background: linear-gradient(
-    120deg,
-    transparent 38%,
-    rgb(25 171 157 / 0.22) 46%,
-    rgb(0 136 248 / 0.16) 50%,
-    rgb(25 171 157 / 0.22) 54%,
-    transparent 62%
-  );
-  background-size: 300% 300%;
-  animation: tvHalftoneWave 11s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+.tv-beam-d { /* a thin blue shaft */
+  width: 88%; height: 5%;
+  top: 6%;
+  background: linear-gradient(90deg, rgb(0 136 248 / 0.2), rgb(0 136 248 / 0.06) 55%, transparent);
+  filter: blur(22px);
+  transform: rotate(38deg);
+  animation: tvBeamD 24s ease-in-out infinite alternate;
 }
-@keyframes tvHalftoneWave {
-  0% { background-position: 100% 100%; }
-  70%, 100% { background-position: 0% 0%; }
+@keyframes tvBeamA {
+  0% { transform: rotate(27deg) translateX(0); opacity: 0.9; }
+  100% { transform: rotate(24deg) translateX(3%); opacity: 1; }
+}
+@keyframes tvBeamB {
+  0% { transform: rotate(33deg) translateX(0); opacity: 1; }
+  100% { transform: rotate(36deg) translateX(4%); opacity: 0.8; }
+}
+@keyframes tvBeamC {
+  0% { transform: rotate(29deg); opacity: 0.7; }
+  100% { transform: rotate(25deg); opacity: 1; }
+}
+@keyframes tvBeamD {
+  0% { transform: rotate(38deg); opacity: 1; }
+  100% { transform: rotate(34deg); opacity: 0.65; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tv-halftone-wave { animation: none; opacity: 0; }
+  .tv-beam { animation: none; }
 }
 
 /* Testimonial cards: a soft, light halftone gradient in the Tevico palette (deep teal top-right, light teal
@@ -639,3 +656,37 @@ svg .tv-sv-bar { transform-box: fill-box; transform-origin: bottom; }
 svg .tv-a-fill { transform-box: fill-box; transform-origin: left; animation: tvAFill 4.8s ease-in-out infinite both; }
 @keyframes tvAFill { 0% { transform: scaleX(.04) } 34%, 92% { transform: scaleX(1) } 100% { transform: scaleX(.04) } }
 @media (prefers-reduced-motion: reduce) { svg .tv-a-fill { animation: none; } }
+
+/* Solution pages, "See it in the product": a score ring that fills to its value and a history bar chart that
+   grows, both looping in step with the severity bars (.tv-sv-fill, 3.6s). */
+.tv-ring-loop { stroke-dasharray: 100; animation: tvRingLoop 3.6s ease-in-out infinite; }
+@keyframes tvRingLoop { 0% { stroke-dashoffset: 100 } 70%, 100% { stroke-dashoffset: var(--off, 18) } }
+.tv-bar-up { transform-origin: bottom; animation: tvBarUp 3.6s ease-in-out infinite both; }
+@keyframes tvBarUp { 0% { transform: scaleY(.08) } 70%, 100% { transform: scaleY(1) } }
+@media (prefers-reduced-motion: reduce) { .tv-ring-loop, .tv-bar-up { animation: none; stroke-dashoffset: var(--off, 18); } }
+
+/* How it works page mockups (HiwMockups): typing, caret, button press, toast, rows arriving, line drawing and the
+   Plan · Do · Check · Act cycle. All loop; the 4.8s ones run in step. */
+.tv-type { display: inline-block; overflow: hidden; white-space: nowrap; width: 0; animation: tvType 4.8s steps(12) infinite; }
+@keyframes tvType { 0%, 8% { width: 0 } 40%, 100% { width: 12ch } }
+.tv-caret { animation: tvCaret .8s steps(1) infinite; }
+@keyframes tvCaret { 50% { opacity: 0 } }
+.tv-press { animation: tvPress 4.8s ease-in-out infinite; }
+@keyframes tvPress { 0%, 52%, 60%, 100% { transform: scale(1); filter: none } 56% { transform: scale(.96); filter: brightness(.92) } }
+.tv-toast { animation: tvToast 4.8s ease-out infinite both; }
+@keyframes tvToast { 0%, 60% { opacity: 0; transform: translateY(-8px) } 66%, 94% { opacity: 1; transform: none } 100% { opacity: 0 } }
+.tv-row-in { animation: tvRowIn 4.8s ease-out infinite both; }
+@keyframes tvRowIn { 0%, 4% { opacity: 0; transform: translateX(14px) } 12%, 92% { opacity: 1; transform: none } 100% { opacity: 0 } }
+.tv-draw-loop { stroke-dasharray: 1; animation: tvDrawLoop 4.8s ease-in-out infinite both; }
+@keyframes tvDrawLoop { 0% { stroke-dashoffset: 1 } 60%, 100% { stroke-dashoffset: 0 } }
+.tv-pdca circle { transition: none; animation: tvPdca 4.8s ease-in-out infinite both; animation-delay: inherit; }
+@keyframes tvPdca { 0%, 2% { fill: #fff } 6%, 22% { fill: #DBF4F2; stroke: #0088F8 } 26%, 100% { fill: #fff } }
+.tv-pdca-fill { transform-origin: left; animation: tvPdcaFill 4.8s ease-in-out infinite both; }
+@keyframes tvPdcaFill { 0% { transform: scaleX(0) } 22%, 100% { transform: scaleX(1) } }
+.tv-pdca-done { animation: tvPdcaDone 4.8s ease-out infinite both; }
+@keyframes tvPdcaDone { 0%, 20% { opacity: 0 } 25%, 100% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .tv-type { width: 12ch; animation: none; }
+  .tv-caret, .tv-press, .tv-row-in, .tv-draw-loop, .tv-pdca circle, .tv-pdca-fill, .tv-pdca-done { animation: none; }
+  .tv-toast { animation: none; opacity: 1; }
+}

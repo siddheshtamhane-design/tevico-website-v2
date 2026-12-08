@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 type Props = {
   title: ReactNode;
@@ -12,7 +13,7 @@ export function SectionHeading({ title, subtitle, eyebrow, className = "" }: Pro
   return (
     <div className={`mx-auto max-w-3xl text-center ${className}`}>
       {eyebrow && (
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-secondary">{eyebrow}</p>
+        <Eyebrow>{eyebrow}</Eyebrow>
       )}
       <h2 className="text-balance text-3xl font-normal leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] [&_strong]:font-bold [&_strong]:text-secondary">
         {title}

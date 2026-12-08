@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { HeroScreens } from "./HeroScreens";
+import { HeroSystem } from "./HeroSystem";
 import { LogoMarquee } from "./LogoMarquee";
 
 /*
@@ -11,11 +11,12 @@ import { LogoMarquee } from "./LogoMarquee";
 export function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-background text-foreground">
-      {/* halftone texture (~70% Tevico teal, ~30% Comprinno blue): from the top-left corner, with a subtle wave */}
-      <div aria-hidden className="tv-halftone pointer-events-none absolute inset-0 -z-10">
-        <div className="tv-halftone-wash absolute inset-0" />
-        <div className="tv-halftone-dots absolute inset-0" />
-        <div className="tv-halftone-wave absolute inset-0" />
+      {/* soft diffused light from the top-left corner (~60% Tevico teal, ~40% Comprinno blue), drifting slowly */}
+      <div aria-hidden className="tv-hero-light pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <span className="tv-beam tv-beam-a" />
+        <span className="tv-beam tv-beam-b" />
+        <span className="tv-beam tv-beam-c" />
+        <span className="tv-beam tv-beam-d" />
       </div>
       <div className="tv-hero relative">
         <Container className="relative z-10 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
@@ -40,10 +41,7 @@ export function Hero() {
 
           {/* the illustrations get extra room: the column runs a little past the container on large screens */}
           <figure className="relative lg:-mr-16 xl:-mr-28">
-            <HeroScreens />
-            <figcaption className="sr-only">
-              The Tevico app: a workspace on auto-pilot with its security assessment and accounts, plus the welcome and library screens.
-            </figcaption>
+            <HeroSystem />
           </figure>
         </Container>
       </div>

@@ -109,7 +109,7 @@ export function Faq({
                   <Plus className="size-3.5" aria-hidden />
                 </span>
               </summary>
-              <div className="space-y-3 pb-6 pr-4 text-sm leading-relaxed text-muted sm:pr-12">
+              <div className="space-y-3 pb-6 pr-4 text-sm leading-relaxed text-foreground/85 sm:text-[15px] sm:pr-12">
                 {f.a.map((p) => (
                   <p key={p}>{p}</p>
                 ))}

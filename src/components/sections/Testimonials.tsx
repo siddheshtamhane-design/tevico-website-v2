@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Tear } from "@/components/ui/Tear";
 import { User, Users } from "lucide-react";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 /*
  * Testimonials — frosted-glass cards (thin bright edge, soft light falling across the glass, a few
@@ -114,7 +115,7 @@ export function Testimonials() {
     <section className="relative isolate mt-10 overflow-hidden pb-16 pt-24 text-white sm:mt-14 sm:pb-20 sm:pt-32">
       <Tear />
       <div className="mx-auto max-w-3xl px-4 text-center">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Testimonials</p>
+        <Eyebrow>Testimonials</Eyebrow>
         <h2 className="text-balance text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
           Customers, <strong className="font-bold text-secondary">in their words.</strong>
         </h2>

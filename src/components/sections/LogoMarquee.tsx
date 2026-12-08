@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
 // Client logos sourced from comprinno.net (files in /public/images/clients).
 // w/h are the files' intrinsic sizes so next/image keeps the aspect ratio.
@@ -63,6 +64,7 @@ export function LogoMarquee({ embedded = false }: { embedded?: boolean }) {
       )}
 
       {/* highlighted title */}
+      <Eyebrow>Customers</Eyebrow>
       <p className={`px-4 text-center text-lg sm:text-2xl ${embedded ? "" : "[text-shadow:0_6px_24px_rgb(0_0_0/0.45)]"}`}>
         Trusted by <strong className="font-bold text-[#0F8076]">100+ customers</strong> across the globe
       </p>

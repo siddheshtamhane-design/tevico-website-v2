@@ -1,30 +1,13 @@
-import type { ReactNode } from "react";
 import { AlertTriangle, Check, CircleCheck, Database, KeyRound, User } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { AppWindow } from "@/components/solutions/SolutionSections";
 
 /*
  * "How Tevico helps" on the Cloud Security page: four capabilities, each beside a small app window that
  * shows it working (bars fill, badges pop, checks tick — looping). Tevico teal, Comprinno blue for what
  * needs attention.
  */
-
-/** A small app window: three dots and an address bar, then the content. Lifts with the teal shockwave on hover. */
-function AppWindow({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="tv-card tv-pillar overflow-hidden !p-0">
-      <div className="flex items-center gap-2 border-b border-primary-20 bg-primary-20/50 px-4 py-2.5">
-        <span className="flex gap-1.5">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="size-2 rounded-full bg-primary-50" />
-          ))}
-        </span>
-        <span className="ml-2 truncate text-[11px] font-semibold text-secondary">{title}</span>
-      </div>
-      <div className="p-5">{children}</div>
-    </div>
-  );
-}
 
 /* 01 — Access key age: keys past their rotation limit, and who owns them */
 const KEYS = [
@@ -190,6 +173,7 @@ export function SecurityCapabilities() {
     <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
+          eyebrow="Capabilities"
           title={
             <>
               How Tevico <strong>helps.</strong>

@@ -561,6 +561,7 @@ export function PlatformTabs() {
       <Tear />
       <Container className="lg:max-w-[1280px] lg:px-10">
         <SectionHeading
+          eyebrow="Platform"
           title={
             <>
               One <strong>platform</strong> to manage your cloud.

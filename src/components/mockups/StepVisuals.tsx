@@ -161,7 +161,7 @@ export function TakeOverVisual() {
       <g className="tv-sv-sweep" style={{ transformBox: "view-box", transformOrigin: `${C.x}px ${C.y}px`, animationDuration: "14s" }}>
         {Array.from({ length: 8 }, (_, i) => {
           const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-          return <circle key={i} cx={C.x + Math.cos(a) * R} cy={C.y + Math.sin(a) * R} r={i % 2 ? 2 : 3} fill={i % 3 ? TEAL : BLUE} />;
+          return <circle key={i} cx={+(C.x + Math.cos(a) * R).toFixed(2)} cy={+(C.y + Math.sin(a) * R).toFixed(2)} r={i % 2 ? 2 : 3} fill={i % 3 ? TEAL : BLUE} />;
         })}
       </g>
       <TevicoTile x={C.x - 28} y={C.y - 40} s={56} />

@@ -1,6 +1,7 @@
 import { ChartColumn, Clock, Lock, type LucideIcon } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { IconTile } from "@/components/ui/IconTile";
 
 // TODO: confirm the connect time with the product team, then replace "[N]".
 const NEEDS: { title: string; body: string; Icon: LucideIcon }[] = [
@@ -14,6 +15,7 @@ export function BeforeYouStart() {
     <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
+          eyebrow="Before you start"
           title={
             <>
               Before you <strong>start.</strong>
@@ -24,9 +26,7 @@ export function BeforeYouStart() {
         <ul className="mt-12 grid gap-5 md:grid-cols-3">
           {NEEDS.map(({ title, body, Icon }) => (
             <li key={title} className="tv-card tv-pillar p-6 sm:p-8">
-              <span className="flex size-10 items-center justify-center rounded-tv bg-primary-20 text-secondary">
-                <Icon className="tv-ico-pop size-4.5" aria-hidden />
-              </span>
+              <IconTile Icon={Icon} />
               <h3 className="mt-5 text-base font-semibold sm:text-lg">{title}</h3>
               <p className="mt-1 text-sm text-muted">{body}</p>
             </li>

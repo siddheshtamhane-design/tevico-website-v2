@@ -18,10 +18,8 @@ export const NAV_ITEMS: NavItem[] = [
     href: "#",
     children: [
       { label: "Cloud Security", href: "/solutions/cloud-security" },
-      { label: "CloudOps", href: "#" },
-      { label: "SecOps", href: "#" },
-      { label: "FinOps", href: "#" },
-      { label: "Compliance", href: "#" },
+      { label: "Security Assessment", href: "/solutions/security-assessment" },
+      { label: "Compliances", href: "/solutions/compliances" },
     ],
   },
   { label: "Pricing", href: "/pricing" },
@@ -34,14 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Docs", href: "#" },
     ],
   },
-  {
-    label: "Contact us",
-    href: "#",
-    children: [
-      { label: "Talk to sales", href: "#" },
-      { label: "Support", href: "#" },
-    ],
-  },
+  { label: "Contact us", href: "/contact" },
 ];
 
 export function Navbar() {
