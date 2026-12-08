@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Tear } from "@/components/ui/Tear";
 import { User, Users } from "lucide-react";
 
 /*
@@ -69,33 +73,20 @@ const TESTIMONIALS: Testimonial[] = [
   },
 ];
 
-// faint specks on the glass (positions in %)
-const SPECKS = [
-  [12, 18], [78, 9], [64, 34], [28, 52], [88, 61], [44, 79], [8, 86], [71, 90],
-];
 
-/** One glass card. Fixed width; the row stretches every card to the tallest, so all match. */
+/** One card: a soft, light Tevico-teal halftone gradient with dark ink text. Fixed width; the row stretches every card to the tallest, so all match. */
 function GlassCard({ t }: { t: Testimonial }) {
   return (
-    <figure className="relative isolate flex h-full w-[288px] flex-col overflow-hidden border border-white/20 bg-[linear-gradient(160deg,rgb(255_255_255/0.09),rgb(255_255_255/0.02)_45%,rgb(255_255_255/0.05))] p-5 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6),inset_0_1px_0_rgb(255_255_255/0.12)] sm:w-[360px] sm:p-6">
-      {/* light falling across the glass from the lower right */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-1/3 -right-1/4 -z-10 h-[120%] w-[70%] rotate-[32deg] bg-[linear-gradient(to_top,rgb(165_228_222/0.22),rgb(165_228_222/0.06)_60%,transparent)] blur-3xl"
-      />
-      {SPECKS.map(([x, y], i) => (
-        <span key={i} aria-hidden className="absolute -z-10 size-0.5 rounded-full bg-white/25" style={{ left: `${x}%`, top: `${y}%` }} />
-      ))}
-
-      <p className="text-xs font-semibold text-primary">{t.company}</p>
-      <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-white/85">“{t.quote}”</blockquote>
+    <figure className="tv-quote-card relative isolate flex h-full w-[288px] flex-col overflow-hidden border border-[#0F8076]/15 p-5 text-[#0B1F26] sm:w-[360px] sm:p-6">
+      <p className="text-xs font-bold text-[#0F8076]">{t.company}</p>
+      <blockquote className="mt-3 flex-1 text-sm font-medium leading-relaxed text-[#1E2D33]">“{t.quote}”</blockquote>
 
       {t.metrics && (
-        <div className="mt-4 flex gap-6 border-t border-white/10 pt-3">
+        <div className="mt-4 flex gap-6 border-t border-[#0F8076]/15 pt-3">
           {t.metrics.map((m) => (
             <span key={m.label} className="flex flex-col">
-              <span className="text-xl font-semibold tracking-tight text-primary">{m.value}</span>
-              <span className="text-[11px] text-white/60">{m.label}</span>
+              <span className="text-xl font-bold tracking-tight text-[#0F8076]">{m.value}</span>
+              <span className="text-[11px] text-[#1E2D33]/70">{m.label}</span>
             </span>
           ))}
         </div>
@@ -105,13 +96,13 @@ function GlassCard({ t }: { t: Testimonial }) {
         {/* person icon (two people when the quote is from two people); TODO: swap for customer photos */}
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/5 text-primary shadow-[0_0_18px_rgb(76_203_191/0.25)]"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-[#0F8076]/30 bg-white/70 text-[#0F8076]"
         >
           {t.name.includes("&") ? <Users className="size-4" /> : <User className="size-4" />}
         </span>
         <span className="flex min-w-0 flex-col">
-          <span className="text-sm font-bold leading-tight">{t.name}</span>
-          <span className="text-xs text-white/65">{t.role}</span>
+          <span className="text-sm font-bold leading-tight text-[#0B1F26]">{t.name}</span>
+          <span className="text-xs text-[#1E2D33]/75">{t.role}</span>
         </span>
       </figcaption>
     </figure>
@@ -120,30 +111,111 @@ function GlassCard({ t }: { t: Testimonial }) {
 
 export function Testimonials() {
   return (
-    <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_90%_70%_at_50%_0%,#03607F,#024C66_45%,#01384B)] py-16 text-white sm:py-20">
-      {/* soft teal light behind the cards */}
-      <div
-        aria-hidden
-        className="tv-glow pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_closest-side,rgb(76_203_191/0.18),transparent)]"
-      />
+    <section className="relative isolate mt-10 overflow-hidden pb-16 pt-24 text-white sm:mt-14 sm:pb-20 sm:pt-32">
+      <Tear />
       <div className="mx-auto max-w-3xl px-4 text-center">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Testimonials</p>
-        <h2 className="text-balance text-3xl font-normal leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">
-          Customers, <strong className="font-bold text-primary">in their words.</strong>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Testimonials</p>
+        <h2 className="text-balance text-3xl font-normal leading-tight tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem]">
+          Customers, <strong className="font-bold text-secondary">in their words.</strong>
         </h2>
       </div>
 
-      {/* one row, drifting left → right; hovering any card stops it (reduced motion: scroll by hand) */}
-      <div className="mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)] motion-reduce:overflow-x-auto">
-        <ul className="flex w-max animate-marquee items-stretch [animation-direction:reverse] [animation-duration:110s] hover:[animation-play-state:paused]">
-          {/* the list is doubled so the loop is seamless; the copy is hidden from screen readers */}
-          {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
-            <li key={i} className="shrink-0 px-2.5" aria-hidden={i >= TESTIMONIALS.length || undefined}>
-              <GlassCard t={t} />
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* one row drifting left → right; hover to pause, or grab and drag it either way */}
+      <TestimonialRow />
     </section>
+  );
+}
+
+/** The drifting row: auto-scrolls slowly to the right, pauses on hover, and can be dragged both ways. */
+function TestimonialRow() {
+  const track = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const SPEED = 20; // px per second, left → right
+    let offset = 0; // how far the row has moved right, wrapped to one copy's width
+    let hover = false;
+    let drag: { x: number; id: number } | null = null;
+    let velocity = 0; // carried after a drag, easing out
+    let raf = 0;
+    let last = 0;
+
+    const half = () => el.scrollWidth / 2;
+    const paint = () => {
+      const w = half();
+      offset = ((offset % w) + w) % w;
+      el.style.transform = `translateX(${offset - w}px)`;
+    };
+
+    const tick = (t: number) => {
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      if (!drag) {
+        if (Math.abs(velocity) > 5) {
+          offset += velocity * dt;
+          velocity *= Math.pow(0.04, dt); // glide to a stop
+        } else if (!hover && !reduce) offset += SPEED * dt;
+      }
+      paint();
+      raf = requestAnimationFrame(tick);
+    };
+
+    const down = (e: PointerEvent) => {
+      drag = { x: e.clientX, id: e.pointerId };
+      velocity = 0;
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      drag.x = e.clientX;
+      offset += dx;
+      velocity = dx * 60; // px/s, for the glide after release
+    };
+    const up = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null;
+      el.style.cursor = "";
+    };
+    const enter = () => (hover = true);
+    const leave = () => (hover = false);
+
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerenter", enter);
+    el.addEventListener("pointerleave", leave);
+    paint();
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("pointerenter", enter);
+      el.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
+  return (
+    <div className="mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+      <ul
+        ref={track}
+        className="flex w-max cursor-grab touch-pan-y select-none items-stretch [&_*]:select-none"
+        aria-label="Customer testimonials (drag to scroll)"
+      >
+        {/* the list is doubled so the loop is seamless; the copy is hidden from screen readers */}
+        {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
+          <li key={i} className="shrink-0 px-2.5" aria-hidden={i >= TESTIMONIALS.length || undefined}>
+            <GlassCard t={t} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

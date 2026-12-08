@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -75,7 +76,20 @@ const toJsonLd = (items: FaqItem[]) => ({
 });
 
 /** FAQ accordion. Defaults to the homepage questions; other pages pass their own `items`. */
-export function Faq({ items = FAQS, className = "" }: { items?: FaqItem[]; className?: string }) {
+type FaqProps = { items?: FaqItem[]; className?: string; eyebrow?: string; title?: ReactNode; subtitle?: ReactNode; footer?: ReactNode };
+
+export function Faq({
+  items = FAQS,
+  className = "",
+  eyebrow = "FAQ",
+  title = (
+    <>
+      Questions, <strong>answered.</strong>
+    </>
+  ),
+  subtitle,
+  footer,
+}: FaqProps) {
   const faqJsonLd = toJsonLd(items);
   return (
     <section id="faq" className={`py-16 sm:py-24 ${className}`}>
@@ -84,14 +98,7 @@ export function Faq({ items = FAQS, className = "" }: { items?: FaqItem[]; class
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <Container>
-        <SectionHeading
-          eyebrow="FAQ"
-          title={
-            <>
-              Questions, <strong>answered.</strong>
-            </>
-          }
-        />
+        <SectionHeading eyebrow={eyebrow} title={title} subtitle={subtitle} />
         <div className="mx-auto mt-10 max-w-3xl border-t border-border">
           {items.map((f) => (
             // name="faq" makes it an exclusive accordion: opening one closes the others
@@ -110,12 +117,14 @@ export function Faq({ items = FAQS, className = "" }: { items?: FaqItem[]; class
             </details>
           ))}
         </div>
+        {footer ?? (
         <p className="mt-8 text-center text-sm text-muted">
           Still have a question?{" "}
           <Link href="mailto:connect@tevi.co" className="inline-flex min-h-11 items-center gap-1 font-semibold text-secondary underline">
             Talk to us <ArrowRight className="size-3.5" aria-hidden />
           </Link>
         </p>
+        )}
       </Container>
     </section>
   );

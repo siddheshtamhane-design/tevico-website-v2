@@ -17,19 +17,20 @@ export const NAV_ITEMS: NavItem[] = [
     label: "Solutions",
     href: "#",
     children: [
+      { label: "Cloud Security", href: "/solutions/cloud-security" },
       { label: "CloudOps", href: "#" },
       { label: "SecOps", href: "#" },
       { label: "FinOps", href: "#" },
       { label: "Compliance", href: "#" },
     ],
   },
-  { label: "Pricing", href: "#" },
+  { label: "Pricing", href: "/pricing" },
   {
     label: "Resources",
     href: "#",
     children: [
-      { label: "Blog", href: "#" },
-      { label: "Case studies", href: "#" },
+      { label: "Blog", href: "/resources/blogs" },
+      { label: "Case studies", href: "/resources/case-studies" },
       { label: "Docs", href: "#" },
     ],
   },
@@ -64,7 +65,8 @@ export function Navbar() {
                 <li key={item.label} className="group relative">
                   <Link
                     href={item.href}
-                    aria-current={item.href === pathname ? "page" : undefined}
+                    // a dropdown parent is current when one of its pages is open
+                    aria-current={item.href === pathname || item.children?.some((c) => c.href === pathname) ? "page" : undefined}
                     className="flex items-center gap-1 py-2 font-medium transition-colors hover:text-secondary aria-[current=page]:font-semibold aria-[current=page]:shadow-[inset_0_-2px_0_var(--primary)]"
                   >
                     {item.label}
@@ -93,7 +95,7 @@ export function Navbar() {
           </Link>
           <Link
             href="#"
-            className="rounded-tv bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary"
+            className="tv-btn rounded-tv bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
           >
             Try For Free
           </Link>

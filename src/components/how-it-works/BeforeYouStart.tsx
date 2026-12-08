@@ -11,7 +11,7 @@ const NEEDS: { title: string; body: string; Icon: LucideIcon }[] = [
 
 export function BeforeYouStart() {
   return (
-    <section className="border-t border-border py-16 sm:py-24">
+    <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
           title={
@@ -21,11 +21,11 @@ export function BeforeYouStart() {
           }
           subtitle="What you need, and what it may cost."
         />
-        <ul className="tv-card mt-12 grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+        <ul className="mt-12 grid gap-5 md:grid-cols-3">
           {NEEDS.map(({ title, body, Icon }) => (
-            <li key={title} className="p-6 sm:p-8">
+            <li key={title} className="tv-card tv-pillar p-6 sm:p-8">
               <span className="flex size-10 items-center justify-center rounded-tv bg-primary-20 text-secondary">
-                <Icon className="size-4.5" aria-hidden />
+                <Icon className="tv-ico-pop size-4.5" aria-hidden />
               </span>
               <h3 className="mt-5 text-base font-semibold sm:text-lg">{title}</h3>
               <p className="mt-1 text-sm text-muted">{body}</p>

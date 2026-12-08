@@ -1,30 +1,30 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { LibraryMockup, WelcomeMockup, WorkspaceMockup } from "@/components/mockups/AppMockups";
+import { ConnectVisual, FixVisual, TakeOverVisual } from "@/components/mockups/StepVisuals";
 
-// Each step shows the matching screen of the Tevico app.
+// Each step has an illustration that shows its idea at a glance.
 const STEPS: { title: string; body: string; card: ReactNode }[] = [
   {
     title: "You connect your cloud",
     body: "Read-only access, a few minutes. That is your part done.",
-    card: <WelcomeMockup />,
+    card: <ConnectVisual />,
   },
   {
     title: "Tevico takes over",
     body: "Hundreds of checks across cost, security and reliability, on its own.",
-    card: <WorkspaceMockup />,
+    card: <TakeOverVisual />,
   },
   {
-    title: "We fix, report and keep it that way",
-    body: "Fixes, audit-ready reports and re-checks, 24×7. You approve the big calls.",
-    card: <LibraryMockup />,
+    title: "We manage it, around the clock",
+    body: "Ongoing monitoring, reporting and upkeep, 24×7. You stay in control of the big calls.",
+    card: <FixVisual />,
   },
 ];
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="border-t border-border bg-surface py-16 sm:py-24">
+    <section id="how-it-works" className="pb-16 pt-10 sm:pb-24 sm:pt-12">
       <Container>
         <SectionHeading
           eyebrow="How it works"
@@ -44,14 +44,8 @@ export function HowItWorks() {
                 {String(i + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-5 text-base font-semibold sm:text-lg">{s.title}</h3>
-              <p className="mx-auto mt-1 max-w-xs text-sm text-muted">{s.body}</p>
-              {/* hover a screen to see it at work (micro animations in globals.css, .tv-mock-live) */}
-              <div
-                aria-hidden
-                className="tv-mock-live mt-6 min-h-[344px] md:min-h-0 [&>div]:flex [&>div]:h-full [&>div]:flex-col [&>div>div:last-child]:flex-1"
-              >
-                {s.card}
-              </div>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-foreground/80">{s.body}</p>
+              <div aria-hidden className="mt-6">{s.card}</div>
             </li>
           ))}
         </ol>

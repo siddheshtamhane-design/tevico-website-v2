@@ -89,7 +89,7 @@ export function FiveSteps() {
                 }`}
               />
               <div className="relative flex gap-5">
-                <span className="z-10 flex size-10 shrink-0 items-center justify-center rounded-tv bg-primary text-sm font-bold text-primary-foreground">
+                <span className="z-10 flex size-10 shrink-0 items-center justify-center self-start rounded-tv bg-primary text-sm font-bold text-primary-foreground">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div>
@@ -97,7 +97,8 @@ export function FiveSteps() {
                   <p className="mt-1 max-w-md text-sm text-muted">{s.body}</p>
                 </div>
               </div>
-              <div aria-hidden>
+              {/* the step visual is a card: lifts with the teal shockwave on hover */}
+              <div aria-hidden className="tv-pillar">
                 {s.visual}
               </div>
             </li>

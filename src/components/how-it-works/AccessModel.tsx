@@ -19,7 +19,7 @@ const MODES: { eyebrow: string; title: string; points: string[]; Icon: LucideIco
 
 export function AccessModel() {
   return (
-    <section className="border-t border-border bg-surface py-16 sm:py-24">
+    <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
           eyebrow="Permissions"

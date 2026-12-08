@@ -40,7 +40,7 @@ const FALLS = Array.from({ length: 22 }, (_, i) => ({
 
 export function Outcomes() {
   return (
-    <section id="experts" className="bg-dark py-16 text-white sm:py-[72px]">
+    <section id="experts" className="py-16 text-white sm:py-[72px]">
       <Container className="flex flex-col gap-8">
         <div className="flex flex-row-reverse flex-wrap items-stretch gap-x-6 gap-y-4">
           {/* statement card */}
@@ -118,7 +118,7 @@ export function Outcomes() {
         <dl className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {MORE_STATS.map((s) => (
             <div key={s.label} className="relative flex flex-col gap-1 border border-white/10 bg-[#161E29] px-5 py-4">
-              <span aria-hidden className="absolute -top-px left-5 h-0.5 w-6 bg-[#0088F8]" />
+              <span aria-hidden className="absolute -top-px left-5 h-0.5 w-6 bg-[#F8B800]" />
               <dd className="text-2xl font-bold tracking-[-0.03em]">{s.value}</dd>
               <dt className="text-xs uppercase tracking-[0.06em] text-[#C3CAD4]">{s.label}</dt>
               <span className="text-xs text-[#8F99A8]">{s.note}</span>

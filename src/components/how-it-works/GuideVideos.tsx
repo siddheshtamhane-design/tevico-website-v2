@@ -13,7 +13,7 @@ const VIDEOS = [
 
 export function GuideVideos() {
   return (
-    <section className="border-t border-border py-16 sm:py-24">
+    <section className="py-16 sm:py-24">
       <Container>
         <SectionHeading
           eyebrow="Setup guides"
@@ -28,9 +28,9 @@ export function GuideVideos() {
           {VIDEOS.map((v) => (
             <li key={v.title}>
               <Link href={v.href} className="group block">
-                <div className="tv-card tv-card-hover flex aspect-video items-center justify-center bg-surface">
+                <div className="tv-card tv-pillar flex aspect-video items-center justify-center bg-surface">
                   <span className="flex size-11 items-center justify-center rounded-full bg-background text-secondary ring-1 ring-border transition group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-hover:ring-primary">
-                    <Play className="ml-0.5 size-4 fill-current" aria-hidden />
+                    <Play className="tv-ico-pop ml-0.5 size-4 fill-current" aria-hidden />
                   </span>
                 </div>
                 <p className="mt-3 text-sm font-semibold group-hover:text-secondary">{v.title}</p>

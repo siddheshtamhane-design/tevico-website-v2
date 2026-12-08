@@ -1,5 +1,4 @@
 import { Hero } from "@/components/sections/Hero";
-import { LogoMarquee } from "@/components/sections/LogoMarquee";
 import { OpsSimplified } from "@/components/sections/OpsSimplified";
 import { PlatformTabs } from "@/components/sections/PlatformTabs";
 import { HowItWorks } from "@/components/sections/HowItWorks";
@@ -12,7 +11,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <LogoMarquee />
       <OpsSimplified />
       <PlatformTabs />
       <HowItWorks />

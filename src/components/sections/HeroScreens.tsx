@@ -1,175 +1,192 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Lock, Plus, RotateCw, X } from "lucide-react";
-import { LibraryMockup, WelcomeMockup, WorkspaceMockup } from "@/components/mockups/AppMockups";
+import { useEffect, useRef, useState } from "react";
+import { HERO_SCENES, SCENE_H, SCENE_W } from "@/components/mockups/HeroScenes";
 
 /*
- * Hero: one web-browser window (square corners, 16:10 page) showing the Tevico app. The window stays
- * put (floating very gently). Each use case stays long enough to read; then the old page fades away
- * and the next page assembles tile by tile — square tiles on an invisible grid settle into place in a
- * soft diagonal sweep, each one lining up with its neighbours, until the screen is whole. The caption
- * names the use case.
+ * Hero visual: a title and subtitle, then a picture with no words. Each picture forms out of small particles
+ * that stream in from both sides and settle into its shapes, then merge into the soft, matte, gradient-filled
+ * forms as they fill in, leaving one whole picture that breathes. When the scene ends the forms fade and the particles stream out the far side, and the next scene's
+ * particles arrive. Colours: ≈80% Tevico teal, ≈20% Comprinno blue.
  */
-const SHOW_MS = 6000; // each use case stays this long, so it can be read
-const BUILD_MS = 2100; // old page fade + tile build (see .tv-fade-out / .tv-tile in globals.css)
+const SHOW_MS = 7200; // one scene, start to finish
+const ARRIVE_MS = 1150; // each particle's flight in
+const SPREAD_MS = 600; // particles set off over this window
+const FORM_AT = 1100; // the filled forms start glowing in…
+const FORM_MS = 800; // …over this long
+const LEAVE_MS = 1000; // at the end: forms fade, particles stream away
+const N = 620; // particles per scene
 
-// the tile build: an invisible 24 × 14 grid of tiles covers the new page and clears tile by tile
-// (diagonal sweep from the top left, with a little scatter), so the page assembles piece by piece
-const TILE_COLS = 24;
-const TILE_ROWS = 14;
-const TILES = (() => {
-  let seed = 3;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  return Array.from({ length: TILE_COLS * TILE_ROWS }, (_, i) => {
-    const c = i % TILE_COLS;
-    const r = Math.floor(i / TILE_COLS);
-    return +(0.4 + ((c / TILE_COLS) * 0.6 + (r / TILE_ROWS) * 0.4) * 0.95 + rand() * 0.3).toFixed(3);
+type P = { sx: number; sy: number; tx: number; ty: number; ex: number; ey: number; d: number; r: number; c: string; ph: number };
+const COLORS = ["#4CCBBF", "#4CCBBF", "#3DBFB2", "#7FDCD2", "#3B9CF0"]; // 80% teal, 20% blue
+
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
+const easeIn = (x: number) => x * x * x;
+const clamp = (x: number) => Math.min(1, Math.max(0, x));
+
+/** Points inside a scene's shapes (where its pixels are drawn), sampled at random. */
+function targetsFor(i: number): [number, number][] {
+  const c = document.createElement("canvas");
+  c.width = SCENE_W;
+  c.height = SCENE_H;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  HERO_SCENES[i].draw(g, 0);
+  const data = g.getImageData(0, 0, SCENE_W, SCENE_H).data;
+  const pts: [number, number][] = [];
+  for (let y = 0; y < SCENE_H; y += 2)
+    for (let x = 0; x < SCENE_W; x += 2) if (data[(y * SCENE_W + x) * 4 + 3] > 90) pts.push([x, y]);
+  const out: [number, number][] = [];
+  for (let k = 0; k < N && pts.length; k++) out.push(pts[Math.floor(Math.random() * pts.length)]);
+  return out;
+}
+
+function particlesFor(i: number, cache: Map<number, [number, number][]>): P[] {
+  if (!cache.has(i)) cache.set(i, targetsFor(i));
+  return cache.get(i)!.map(([tx, ty]) => {
+    const fromLeft = Math.random() < 0.5;
+    return {
+      sx: fromLeft ? -30 - Math.random() * 140 : SCENE_W + 30 + Math.random() * 140,
+      sy: ty + (Math.random() - 0.5) * 180,
+      tx,
+      ty,
+      ex: fromLeft ? SCENE_W + 40 + Math.random() * 140 : -40 - Math.random() * 140, // leave by the far side
+      ey: ty + (Math.random() - 0.5) * 140,
+      d: Math.random() * SPREAD_MS,
+      r: 0.9 + Math.random() * 1.3,
+      c: COLORS[Math.floor(Math.random() * COLORS.length)],
+      ph: Math.random() * Math.PI * 2,
+    };
   });
-})();
-
-function TileBuild() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 z-20 grid"
-      style={{ gridTemplateColumns: `repeat(${TILE_COLS}, 1fr)`, gridTemplateRows: `repeat(${TILE_ROWS}, 1fr)` }}
-    >
-      {TILES.map((delay, i) => (
-        <span key={i} className="tv-tile" style={{ animationDelay: `${delay}s` }} />
-      ))}
-    </div>
-  );
 }
-
-// the app is laid out at this desktop-ish size, then scaled to the window's width
-const CANVAS_W = 712;
-const CANVAS_H = 400; // 16:9 widescreen
-// phones: a narrower 4:3 page, so the app is shrunk less and its text stays readable
-const NARROW_AT = 520; // window width (px) below which the phone layout is used
-const PHONE_W = 440;
-const PHONE_H = 330;
-
-/** A browser window: tab strip, address bar, then the page. The frame is frosted glass; the page is solid. */
-type Layer = { key: string; node: ReactNode; className?: string };
-function BrowserScreen({ path, tab, layers, overlay }: { path: string; tab: string; layers: Layer[]; overlay?: ReactNode }) {
-  const screen = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(CANVAS_W);
-
-  useEffect(() => {
-    const el = screen.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  const narrow = width < NARROW_AT;
-  const cw = narrow ? PHONE_W : CANVAS_W;
-  const ch = narrow ? PHONE_H : CANVAS_H;
-
-  return (
-    <div className="overflow-hidden bg-white/45 ring-1 ring-white/80 backdrop-blur-xl backdrop-saturate-150">
-      {/* tab strip: window controls + the open tab */}
-      <div className="flex h-8 items-end gap-3 px-3">
-        <span className="mb-2.5 flex gap-1.5">
-          <span className="size-2.5 rounded-full bg-danger" />
-          <span className="size-2.5 rounded-full bg-warning" />
-          <span className="size-2.5 rounded-full bg-success" />
-        </span>
-        <span className="flex h-6 min-w-0 max-w-[45%] items-center gap-1.5 bg-white px-3 text-[11px] font-medium text-foreground">
-          <span className="flex size-3 shrink-0 items-center justify-center bg-primary text-[8px] font-bold leading-none text-white">t</span>
-          <span className="truncate">{tab}</span>
-          <X className="ml-1 size-3 shrink-0 text-muted" />
-        </span>
-        <Plus className="mb-1.5 size-3.5 text-muted" />
-      </div>
-      {/* toolbar: back / forward / reload + address bar */}
-      <div className="flex h-9 items-center gap-2.5 border-b border-border bg-white px-3 text-muted">
-        <ArrowLeft className="size-3.5" />
-        <ArrowRight className="size-3.5 opacity-50" />
-        <RotateCw className="size-3.5" />
-        <span className="flex h-6 min-w-0 flex-1 items-center gap-1.5 bg-surface px-2.5 text-[11px]">
-          <Lock className="size-3 shrink-0 text-success" />
-          <span className="truncate">
-            <span className="text-foreground">app.tevi.co</span>/{path}
-          </span>
-        </span>
-        <span className="size-5 shrink-0 rounded-full bg-primary-20 ring-1 ring-primary-50" />
-      </div>
-      {/* the page, 16:10 */}
-      <div ref={screen} className="relative w-full overflow-hidden bg-white" style={{ aspectRatio: `${cw} / ${ch}` }}>
-        {/* new page underneath, the tile cover over it, the old page on top fading away */}
-        {layers.map((l) => (
-          <div key={l.key} className={`absolute inset-0 bg-white ${l.className ?? ""}`}>
-            <div
-              className="absolute left-0 top-0 origin-top-left [&>div]:flex [&>div]:h-full [&>div]:flex-col [&>div]:shadow-none [&>div>div:last-child]:flex-1"
-              style={{ width: cw, height: ch, transform: `scale(${width / cw})` }}
-            >
-              {l.node}
-            </div>
-          </div>
-        ))}
-        {overlay}
-      </div>
-    </div>
-  );
-}
-
-const USE_CASES: { title: string; path: string; tab: string; Screen: ComponentType }[] = [
-  { title: "Autopilot for every AWS account", path: "workspace", tab: "Workspace overview · Tevico", Screen: WorkspaceMockup },
-  { title: "Connect your cloud in minutes", path: "home", tab: "Welcome · Tevico", Screen: WelcomeMockup },
-  { title: "Automate fixes from the Actions Library", path: "library", tab: "Library · Tevico", Screen: LibraryMockup },
-];
 
 export function HeroScreens() {
-  const [shown, setShown] = useState(0);
-  const [prev, setPrev] = useState<number | null>(null); // page fading out
-  const [wipe, setWipe] = useState(0); // bumps each change so the fades restart
+  const [idx, setIdx] = useState(0);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let done: ReturnType<typeof setTimeout>;
-    const t = setInterval(() => {
-      setShown((s) => {
-        setPrev(s);
-        return (s + 1) % USE_CASES.length;
-      });
-      setWipe((w) => w + 1);
-      clearTimeout(done);
-      done = setTimeout(() => setPrev(null), BUILD_MS);
-    }, SHOW_MS);
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const off = document.createElement("canvas"); // the scene's filled forms, drawn here, then composited (glow + crisp)
+    const og = off.getContext("2d")!;
+    const cache = new Map<number, [number, number][]>();
+    let k = 1, dpr = 1;
+    const fit = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      k = canvas.clientWidth / SCENE_W;
+      canvas.width = off.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = off.height = Math.round(canvas.clientHeight * dpr);
+    };
+    fit();
+
+    let scene = 0;
+    let parts = reduce ? [] : particlesFor(0, cache);
+    let start = performance.now();
+    let raf = 0;
+    let running = false;
+
+    const draw = (now: number) => {
+      let e = now - start;
+      if (!reduce && e >= SHOW_MS) {
+        scene = (scene + 1) % HERO_SCENES.length;
+        setIdx(scene);
+        parts = particlesFor(scene, cache);
+        start = now;
+        e = 0;
+      }
+      const leaveAt = SHOW_MS - LEAVE_MS;
+      const formA = reduce ? 1 : clamp((e - FORM_AT) / FORM_MS) * (1 - clamp((e - leaveAt) / 450));
+      // title + subtitle fade with the picture
+      if (textRef.current) textRef.current.style.opacity = String(reduce ? 1 : clamp(e / 500) * (1 - clamp((e - leaveAt) / 350)));
+
+      const t = now / 1000;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (formA > 0) {
+        og.setTransform(1, 0, 0, 1, 0, 0);
+        og.clearRect(0, 0, off.width, off.height);
+        og.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+        HERO_SCENES[scene].draw(og, t);
+        // a faint diffused halo, then the forms themselves with softened edges (matte, no shine)
+        ctx.globalAlpha = formA * 0.22;
+        ctx.filter = `blur(${22 * k * dpr}px)`;
+        ctx.drawImage(off, 0, 0);
+        ctx.globalAlpha = formA;
+        ctx.filter = `blur(${0.8 * k * dpr}px)`;
+        ctx.drawImage(off, 0, 0);
+        ctx.filter = "none";
+        ctx.globalAlpha = 1;
+      }
+      // the particles
+      ctx.setTransform(k * dpr, 0, 0, k * dpr, 0, 0);
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        let x: number, y: number, a: number;
+        if (e < leaveAt) {
+          const q = easeOut(clamp((e - p.d) / ARRIVE_MS));
+          x = p.sx + (p.tx - p.sx) * q + Math.sin(t * 1.6 + p.ph) * 0.8 * q;
+          y = p.sy + (p.ty - p.sy) * q + Math.cos(t * 1.3 + p.ph) * 0.8 * q;
+          a = e < p.d ? 0 : 0.9 * Math.pow(1 - formA, 1.5); // they merge into the form as it fills in, then vanish
+        } else {
+          const q = easeIn(clamp((e - leaveAt - p.d * 0.4) / (LEAVE_MS * 0.75)));
+          x = p.tx + (p.ex - p.tx) * q;
+          y = p.ty + (p.ey - p.ty) * q;
+          a = 0.85 * clamp((e - leaveAt) / 300) * (1 - q * 0.6); // the form dissolves back into particles
+        }
+        if (a <= 0) continue;
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(x, y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const loop = (now: number) => {
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    };
+    const ro = new ResizeObserver(() => {
+      fit();
+      if (reduce || !running) draw(performance.now());
+    });
+    ro.observe(canvas);
+    if (reduce) {
+      draw(performance.now());
+      return () => ro.disconnect();
+    }
+    // run only while on screen; resume the scene where it was
+    let pausedAt = 0;
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !running) {
+        if (pausedAt) start += performance.now() - pausedAt;
+        running = true;
+        raf = requestAnimationFrame(loop);
+      } else if (!en.isIntersecting && running) {
+        running = false;
+        pausedAt = performance.now();
+        cancelAnimationFrame(raf);
+      }
+    });
+    io.observe(canvas);
     return () => {
-      clearInterval(t);
-      clearTimeout(done);
+      io.disconnect();
+      ro.disconnect();
+      cancelAnimationFrame(raf);
     };
   }, []);
 
-  const { title, path, tab, Screen } = USE_CASES[shown];
-  const Prev = prev === null ? null : USE_CASES[prev].Screen;
-  const layers = [
-    { key: `new-${wipe}`, node: <Screen /> },
-    ...(Prev ? [{ key: `old-${wipe}`, node: <Prev />, className: "tv-fade-out z-30" }] : []),
-  ];
-
+  const scene = HERO_SCENES[idx];
   return (
-    <div className="tv-float-soft tv-hero-screen relative z-10 mx-auto">
-      {/* teal glow under the window */}
-      <div aria-hidden className="tv-glow pointer-events-none absolute -inset-x-[12%] -bottom-[10%] top-[35%] -z-10 bg-[radial-gradient(ellipse_closest-side,rgb(76_203_191/0.45),rgb(76_203_191/0.15)_55%,transparent)] blur-2xl" />
-      <div aria-hidden className="shadow-[0_0_0_1px_var(--primary-50),0_30px_70px_-20px_rgb(76_203_191/0.6)]">
-        <BrowserScreen path={path} tab={tab} layers={layers} overlay={Prev ? <TileBuild key={wipe} /> : null} />
+    <div className="tv-hero-screen relative z-10 mx-auto">
+      <div ref={textRef} className="flex min-h-[64px] flex-col items-center px-4 text-center" aria-live="polite">
+        <p className="text-xl font-bold leading-tight text-secondary sm:text-[22px]">{scene.title}</p>
+        <p className="mt-1 max-w-[560px] text-[13px] font-medium leading-snug text-[#1E2D33]/80 sm:text-[13.5px]">{scene.caption}</p>
       </div>
-      {/* the use case on show */}
-      <div className="mt-5 flex flex-col items-center gap-2.5">
-        <p key={title} className="animate-fade-up text-sm font-semibold text-secondary" aria-live="polite">
-          {title}
-        </p>
-        <div aria-hidden className="flex gap-2">
-          {USE_CASES.map((u, i) => (
-            <span key={u.title} className={`h-1 transition-all duration-300 ${i === shown ? "w-6 bg-primary" : "w-2 bg-primary-50"}`} />
-          ))}
-        </div>
-      </div>
+      <canvas ref={canvasRef} aria-hidden className="mt-2 block w-full" style={{ aspectRatio: `${SCENE_W} / ${SCENE_H}` }} />
     </div>
   );
 }

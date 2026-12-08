@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ChartColumn, Plug, Radar, Zap, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 
 // The four things Tevico does, shown one at a time in the teal diamond (lo-fi: Connect + 4 dots).
-const STAGES: { label: string; caption: string; Icon: LucideIcon }[] = [
+export type Stage = { label: string; caption: string; Icon: LucideIcon };
+const STAGES: Stage[] = [
   { label: "Connect", caption: "Read-only access, a few minutes.", Icon: Plug },
   { label: "Monitor", caption: "Every account watched, 24×7.", Icon: Radar },
   { label: "Report", caption: "Cost, security and usage in one view.", Icon: ChartColumn },
@@ -152,7 +153,7 @@ function GridSignals() {
   );
 }
 
-function StageDiamond() {
+function StageDiamond({ stages }: { stages: Stage[] }) {
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(0); // the stage drawn on the diamond (lags `active` during a flip)
   const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
@@ -182,11 +183,11 @@ function StageDiamond() {
 
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => go((activeRef.current + 1) % STAGES.length), STAGE_MS);
+    const t = setInterval(() => go((activeRef.current + 1) % stages.length), STAGE_MS);
     return () => clearInterval(t);
-  }, [paused, go]);
+  }, [paused, go, stages.length]);
 
-  const { label, caption, Icon } = STAGES[shown];
+  const { label, caption, Icon } = stages[shown];
   const flip = phase === "out" ? "tv-flip-out" : phase === "in" ? "tv-flip-in" : "";
 
   return (
@@ -199,7 +200,7 @@ function StageDiamond() {
       {/* teal glow behind the diamond */}
       <div
         aria-hidden
-        className="tv-glow pointer-events-none absolute left-1/2 top-[104px] size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(76_203_191/0.28),transparent)]"
+        className="tv-glow pointer-events-none absolute left-1/2 top-[104px] size-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(76_203_191/0.26),rgb(0_136_248/0.10)_65%,transparent)]"
       />
 
       <div className="tv-float relative size-40 [perspective:600px]">
@@ -220,7 +221,7 @@ function StageDiamond() {
       </div>
 
       <div className="relative mt-4 flex gap-5" role="tablist" aria-label="What Tevico does">
-        {STAGES.map((s, i) => (
+        {stages.map((s, i) => (
           <button
             key={s.label}
             type="button"
@@ -239,13 +240,37 @@ function StageDiamond() {
   );
 }
 
-export function HiwHero() {
+type HeroProps = {
+  crumb?: string;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+  stages?: Stage[];
+};
+
+/** Internal-page hero: breadcrumb, title, subtitle, actions on the left; the stage diamond on the right. */
+export function HiwHero({
+  crumb = "How it works",
+  title = (
+    <>
+      Made to work hassle&#8209;free.{" "}
+      <strong className="block font-bold text-secondary">Simple and easy.</strong>
+    </>
+  ),
+  subtitle = "Connect your cloud accounts once. Tevico monitors, reports and helps you act, around the clock.",
+  actions = (
+    <Button href="#" className="px-6">
+      Create free account <ArrowRight className="size-4" aria-hidden />
+    </Button>
+  ),
+  stages = STAGES,
+}: HeroProps) {
   return (
-    <section className="relative overflow-hidden border-b border-border bg-surface">
+    <section className="relative overflow-hidden">
       {/* soft glow rising from the bottom edge, as on the homepage hero */}
       <div
         aria-hidden
-        className="tv-glow pointer-events-none absolute inset-x-0 bottom-0 h-[220px] bg-[radial-gradient(60%_100%_at_50%_100%,rgb(76_203_191/0.12),transparent_75%)]"
+        className="tv-glow pointer-events-none absolute inset-x-0 bottom-0 h-[220px] bg-[radial-gradient(45%_100%_at_70%_100%,rgb(0_136_248/0.09),transparent_75%),radial-gradient(60%_100%_at_40%_100%,rgb(76_203_191/0.12),transparent_75%)]"
       />
       <Container className="relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
@@ -253,36 +278,27 @@ export function HiwHero() {
             <Link
               href="/"
               aria-label="Back to home"
-              className="flex size-11 items-center justify-center rounded-full bg-background ring-1 ring-border sm:size-8 transition hover:text-secondary hover:ring-primary-50"
+              className="tv-ico-hover flex size-11 items-center justify-center rounded-full bg-background ring-1 ring-border transition hover:text-secondary hover:ring-primary-50 sm:size-8"
             >
               <ArrowLeft className="size-3.5" aria-hidden />
             </Link>
             <ol className="flex items-center gap-1.5">
-              <li>
-                <Link href="/" className="inline-flex min-h-11 items-center text-muted underline hover:text-secondary">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden className="text-muted">/</li>
               <li aria-current="page" className="font-semibold">
-                How it works
+                {crumb}
               </li>
             </ol>
           </nav>
 
           <h1 className="mt-6 text-balance text-4xl font-normal leading-[1.1] tracking-tight sm:text-5xl">
-            Made to work hassle&#8209;free.{" "}
-            <strong className="block font-bold text-secondary">Simple and easy.</strong>
+            {title}
           </h1>
           <p className="mt-5 max-w-md text-base text-foreground/80 sm:text-lg">
-            Connect your cloud accounts once. Tevico monitors, reports and helps you act, around the clock.
+            {subtitle}
           </p>
-          <Button href="#" className="mt-8 px-6">
-            Create free account <ArrowRight className="size-4" aria-hidden />
-          </Button>
+          {actions && <div className="mt-8 flex flex-wrap gap-3">{actions}</div>}
         </div>
 
-        <StageDiamond />
+        <StageDiamond stages={stages} />
       </Container>
     </section>
   );

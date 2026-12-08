@@ -37,16 +37,32 @@ const T_PATH =
 const hexPath = (cx: number, cy: number) =>
   `M${cx - 64} ${cy}L${cx - 32} ${cy - 55.4}L${cx + 32} ${cy - 55.4}L${cx + 64} ${cy}L${cx + 32} ${cy + 55.4}L${cx - 32} ${cy + 55.4}Z`;
 
-// Shockwave grid: lines 40 apart in a wide 1640 × 680 box centred on the T — it spreads out sideways.
-// Children order: the SW_NV vertical lines first, then the SW_NH horizontal ones.
-const SW_W = 1640, SW_H = 680, SW_CX = SW_W / 2, SW_CY = SW_H / 2, SW_S = 40, SW_MS = 1600;
-const SW_NV = SW_W / SW_S + 1, SW_NH = SW_H / SW_S + 1;
-const colX = (i: number) => i * SW_S;
-const rowY = (j: number) => j * SW_S;
-const gridLines = () => [
-  ...Array.from({ length: SW_NV }, (_, i) => `M${colX(i)} 0L${colX(i)} ${SW_H}`),
-  ...Array.from({ length: SW_NH }, (_, j) => `M0 ${rowY(j)}L${SW_W} ${rowY(j)}`),
-];
+// Shockwave halftone field: a dot screen in a wide FIELD_W × FIELD_H box centred on the T. Dots are biggest and
+// deepest teal at the centre and shrink/lighten as they spread out (then a mask fades them away). A shockwave
+// pushes the dots out and back, and tints them Comprinno blue (the ~10% accent) as its front passes.
+const FIELD_W = 2200, FIELD_H = 700, FIELD_CX = FIELD_W / 2, FIELD_CY = FIELD_H / 2, DOT_GAP = 7.5, SW_MS = 1600;
+const TONES = ["#3DBFB2", "#6FD3C8", "#9EE2DA"]; // centre → edge (kept light so the field stays in the background)
+const BLUE = [0, 136, 248];
+const BLUE_LEVELS = 5;
+type Dot = { x: number; y: number; dx: number; dy: number; r: number; r0: number; tone: number };
+const buildDots = (): Dot[] => {
+  const dots: Dot[] = [];
+  for (let y = DOT_GAP / 2; y < FIELD_H; y += DOT_GAP)
+    for (let x = DOT_GAP / 2; x < FIELD_W; x += DOT_GAP) {
+      const dx = x - FIELD_CX, dy = y - FIELD_CY;
+      const d = Math.hypot(dx / FIELD_CX, dy / FIELD_CY); // 0 centre → 1 at the box edge (elliptical)
+      if (d >= 1) continue;
+      const r0 = DOT_GAP * (0.04 + 0.22 * Math.pow(1 - d, 1.6)); // finer dots, so the field stays soft // saturated centre, dispersing outwards
+      dots.push({ x, y, dx, dy, r: Math.hypot(dx, dy) || 0.001, r0, tone: d < 0.28 ? 0 : d < 0.55 ? 1 : 2 });
+    }
+  return dots;
+};
+const mix = (hex: string, t: number) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return `rgb(${c.map((v, k) => Math.round(v + (BLUE[k] - v) * t)).join(",")})`;
+};
+// every tone × blue level, precomputed so a frame only switches fill colour a few times
+const PALETTE = TONES.map((t) => Array.from({ length: BLUE_LEVELS }, (_, k) => mix(t, (k / (BLUE_LEVELS - 1)) * 0.5)));
 
 const PILLARS = [
   {
@@ -95,47 +111,72 @@ export function OpsSimplified() {
   const [go, setGo] = useState(false); // loop running (in view, motion allowed)
   const [mark, setMark] = useState(true); // teal sweep through the rolling word
   const sectionRef = useRef<HTMLElement>(null); // the loop runs while this section is on screen
-  const gridRef = useRef<SVGGElement>(null);
+  const fieldRef = useRef<HTMLCanvasElement>(null); // the halftone dot field
+  const dotsRef = useRef<Dot[] | null>(null);
   const waves = useRef<{ t0: number; amp: number }[]>([]);
   const raf = useRef(0);
 
-  // Grid shockwave: lines bunch at the wave front and spread behind it (same maths as the wireframe)
+  // Draw the dot field; while a shockwave runs, dots bunch at its front (same maths as the old grid) and turn blue there.
+  const drawField = (now: number) => {
+    const cv = fieldRef.current;
+    const ctx = cv?.getContext("2d");
+    if (!cv || !ctx) return;
+    const dots = (dotsRef.current ??= buildDots());
+    const k = cv.width / FIELD_W;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.clearRect(0, 0, FIELD_W, FIELD_H);
+    const live = waves.current
+      .map((w) => ({ p: (now - w.t0) / SW_MS, amp: w.amp }))
+      .filter((w) => w.p >= 0 && w.p <= 1)
+      .map((w) => ({ R: 70 + 300 * (1 - Math.pow(1 - w.p, 3)), a: 20 * w.amp * (1 - w.p), glow: 0.8 * w.amp * (1 - w.p) }));
+    // one path per (tone, blue level): only 15 fills per frame
+    const paths = TONES.map(() => Array.from({ length: BLUE_LEVELS }, () => new Path2D()));
+    for (const d of dots) {
+      let u = 0, b = 0;
+      for (const w of live) {
+        const z = (d.r - w.R) / 30, e = Math.exp(-z * z);
+        u -= 2.33 * w.a * z * e;
+        b += w.glow * e;
+      }
+      const x = d.x + (d.dx / d.r) * u, y = d.y + (d.dy / d.r) * u;
+      const rad = d.r0 * (1 + 0.15 * Math.min(1, b));
+      if (rad < 0.3) continue;
+      const lvl = Math.min(BLUE_LEVELS - 1, Math.round(Math.min(1, b) * (BLUE_LEVELS - 1)));
+      const path = paths[d.tone][lvl];
+      path.moveTo(x + rad, y);
+      path.arc(x, y, rad, 0, Math.PI * 2);
+    }
+    paths.forEach((row, t) =>
+      row.forEach((path, l) => {
+        ctx.fillStyle = PALETTE[t][l];
+        ctx.fill(path);
+      }),
+    );
+  };
+
+  // Size the canvas to its box (capped pixel ratio: it is a big, soft background) and draw it at rest
+  useEffect(() => {
+    const cv = fieldRef.current;
+    if (!cv) return;
+    const fit = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cv.width = Math.round(cv.clientWidth * dpr);
+      cv.height = Math.round(cv.clientHeight * dpr);
+      drawField(Date.now());
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(cv);
+    return () => ro.disconnect();
+  }, []);
+
   const ripple = (amp: number) => {
     waves.current.push({ t0: Date.now() + 300, amp });
     if (raf.current) return;
-    const off = (x: number, y: number, now: number) => {
-      const dx = x - SW_CX, dy = y - SW_CY, r = Math.sqrt(dx * dx + dy * dy) || 0.001;
-      let u = 0;
-      for (const w of waves.current) {
-        const p = (now - w.t0) / SW_MS;
-        if (p < 0 || p > 1) continue;
-        const R = 70 + 300 * (1 - Math.pow(1 - p, 3)), a = 20 * w.amp * (1 - p), z = (r - R) / 30;
-        u -= 2.33 * a * z * Math.exp(-z * z);
-      }
-      return [x + (dx / r) * u, y + (dy / r) * u];
-    };
     const frame = () => {
       const now = Date.now();
       waves.current = waves.current.filter((w) => now - w.t0 < SW_MS);
-      const ps = gridRef.current?.children;
-      if (ps) {
-        for (let i = 0; i < SW_NV; i++) {
-          let d = "";
-          for (let k = 0; k <= SW_H / 10; k++) {
-            const q = off(colX(i), k * 10, now);
-            d += `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
-          }
-          ps[i]?.setAttribute("d", d);
-        }
-        for (let j = 0; j < SW_NH; j++) {
-          let d = "";
-          for (let k = 0; k <= SW_W / 10; k++) {
-            const q = off(k * 10, rowY(j), now);
-            d += `${k ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
-          }
-          ps[SW_NV + j]?.setAttribute("d", d);
-        }
-      }
+      drawField(now);
       raf.current = waves.current.length ? requestAnimationFrame(frame) : 0;
     };
     raf.current = requestAnimationFrame(frame);
@@ -178,7 +219,7 @@ export function OpsSimplified() {
   const word = WORDS[step];
 
   return (
-    <section ref={sectionRef} className="relative isolate overflow-x-clip border-y border-border bg-surface py-16 sm:py-24">
+    <section ref={sectionRef} className="relative isolate overflow-x-clip py-16 sm:py-24">
       <Container>
         <div className="mx-auto max-w-3xl text-center">
           {/* eyebrow, same style as SectionHeading's ("How it works") */}
@@ -229,40 +270,18 @@ export function OpsSimplified() {
 
         {/* Diagram (tablet & desktop) */}
         <div className="relative isolate mt-10 hidden px-2 py-3 md:block">
-          {/* shockwave grid — revealed by a teal light shining from behind the T:
-              lines are brightest at the centre and fall off into the dark, as if lit */}
+          {/* shockwave halftone — a teal dot screen, saturated at the centre and dispersing outwards; the shockwave
+              ripples through it in Comprinno blue */}
           {/* soft teal light glowing from behind the honeycomb, lighting up the grid around it */}
           <div
             aria-hidden
             className="tv-glow pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[115%] w-[150%] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_closest-side,rgb(76_203_191/0.2),rgb(76_203_191/0.08)_55%,transparent_100%)] blur-2xl"
           />
-          <svg
+          <canvas
+            ref={fieldRef}
             aria-hidden
-            viewBox={`0 0 ${SW_W} ${SW_H}`}
-            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-[1640/680] w-[192%] -translate-x-1/2 -translate-y-1/2 overflow-visible [mask-image:radial-gradient(ellipse_closest-side,#000_0%,rgb(0_0_0/0.85)_45%,transparent_100%)]"
-          >
-            <defs>
-              {/* the light is stretched sideways to follow the wide grid */}
-              <radialGradient
-                id="tvGridLight"
-                cx={SW_CX}
-                cy={SW_CY}
-                r={SW_CY}
-                gradientUnits="userSpaceOnUse"
-                gradientTransform={`translate(${SW_CX} ${SW_CY}) scale(2.4 1) translate(${-SW_CX} ${-SW_CY})`}
-              >
-                <stop offset="0" stopColor="#4CCBBF" stopOpacity="0.9" />
-                <stop offset="0.35" stopColor="#4CCBBF" stopOpacity="0.55" />
-                <stop offset="0.7" stopColor="#4CCBBF" stopOpacity="0.18" />
-                <stop offset="1" stopColor="#4CCBBF" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <g ref={gridRef} fill="none" stroke="url(#tvGridLight)" strokeWidth={1}>
-              {gridLines().map((d, i) => (
-                <path key={i} d={d} />
-              ))}
-            </g>
-          </svg>
+            className="pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-[2200/700] opacity-50 w-[258%] -translate-x-1/2 -translate-y-1/2 [mask-image:radial-gradient(ellipse_closest-side,#000_0%,rgb(0_0_0/0.8)_35%,rgb(0_0_0/0.35)_70%,transparent_100%)]"
+          />
           {/* glass panes under the hexagons: clear glass that turns matte Tevico teal while its Ops is in focus */}
           <div aria-hidden className="pointer-events-none absolute inset-x-2 top-3 aspect-[900/440]">
             {HEXES.map((h, i) => (

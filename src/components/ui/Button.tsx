@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 // Tevico design system "Button": teal fill, white semibold label, deep-teal on hover, 10px radius.
 const variants = {
-  primary: "bg-primary text-primary-foreground hover:bg-secondary",
+  primary: "tv-btn bg-primary text-primary-foreground",
   outline: "bg-background text-foreground ring-1 ring-inset ring-border hover:bg-info-20",
 } as const;
 

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Container } from "@/components/ui/Container";
+import { Tear } from "@/components/ui/Tear";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 /*
@@ -134,7 +134,7 @@ function Row({ label, width, value, bar, num, color, h }: { label: string; width
   );
 }
 
-function Side({ kicker, children, box, cta }: { kicker: string; children: ReactNode; box: { tag: string; text: string; link: string }; cta: string }) {
+function Side({ kicker, children, box }: { kicker: string; children: ReactNode; box: { tag: string; text: string } }) {
   return (
     <div className="flex min-w-0 max-w-[420px] flex-[1_1_340px] flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-2">
@@ -147,17 +147,7 @@ function Side({ kicker, children, box, cta }: { kicker: string; children: ReactN
         <div className="tv-anim flex flex-col gap-1.5 border border-[#E2E2E2] px-3.5 py-3 text-sm" style={pop(0.8)}>
           <span className="text-xs uppercase tracking-[0.06em] text-[#555555]">{box.tag}</span>
           <span>{box.text}</span>
-          <Link href="#" className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-2 hover:text-secondary">
-            {box.link} →
-          </Link>
         </div>
-        <Link
-          href="#"
-          className="tv-anim inline-flex min-h-11 items-center self-start text-[15px] font-semibold text-foreground underline underline-offset-2 hover:text-secondary"
-          style={pop(0.95)}
-        >
-          {cta} →
-        </Link>
       </div>
     </div>
   );
@@ -267,14 +257,13 @@ function CostPanel({ cc }: { cc: number }) {
       </Window>
       <Side
         kicker="Cloud Financial Management"
-        box={{ tag: "Recommendation", text: "Stop 3 idle instances — save $[X]/mo", link: "Review" }}
-        cta="Know more"
+        box={{ tag: "Recommendation", text: "Stop 3 idle instances — save $[X]/mo" }}
       >
         <div className="mt-1.5 flex flex-col gap-2.5">
           {CC.map((c, i) => (
             <div key={c.text} className="tv-anim" style={pop(0.28 + i * 0.12)}>
               <div className={`tv-cc relative flex items-center gap-3 overflow-hidden bg-white px-3.5 py-3 ${cc === i ? "tv-cc-on" : ""}`}>
-                <span aria-hidden className="flex size-9 flex-[0_0_36px] items-center justify-center bg-primary text-secondary">
+                <span aria-hidden className="flex size-9 flex-[0_0_36px] items-center justify-center bg-surface text-foreground/70">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     {c.icon}
                   </svg>
@@ -388,7 +377,7 @@ function SecurityPanel() {
           </div>
         ))}
       </Window>
-      <Side kicker="Cloud Security · Security Assessment · Compliance" box={{ tag: "Findings", text: "[N] critical — 2 have a ready workflow", link: "Remediate" }} cta="Know more">
+      <Side kicker="Cloud Security · Security Assessment · Compliance" box={{ tag: "Findings", text: "[N] critical — 2 have a ready workflow" }}>
         <Bullets
           items={[
             "Standard and advanced security assessments across all accounts",
@@ -485,7 +474,7 @@ function IncidentsPanel() {
           </div>
         ))}
       </Window>
-      <Side kicker="Incident Management" box={{ tag: "Open", text: "1 critical incident is being worked on now", link: "Review" }} cta="Know more">
+      <Side kicker="Incident Management" box={{ tag: "Open", text: "1 critical incident is being worked on now" }}>
         <Bullets
           items={[
             "Incidents detected, triaged and routed in minutes",
@@ -567,7 +556,9 @@ export function PlatformTabs() {
   };
 
   return (
-    <section id="platform" className="py-16 sm:py-24">
+    <section id="platform" className="relative py-16 sm:py-24">
+      {/* the seam with the section above: a long tear with light falling from it */}
+      <Tear />
       <Container className="lg:max-w-[1280px] lg:px-10">
         <SectionHeading
           title={

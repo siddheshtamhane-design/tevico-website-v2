@@ -52,7 +52,7 @@ export default function HowItWorksPage() {
       <BeforeYouStart />
       <AccessModel />
       <GuideVideos />
-      <Faq items={FAQS} className="border-t border-border" />
+      <Faq items={FAQS} />
       <HiwCta />
     </>
   );
