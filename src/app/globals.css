@@ -690,3 +690,25 @@ svg .tv-a-fill { transform-box: fill-box; transform-origin: left; animation: tvA
   .tv-caret, .tv-press, .tv-row-in, .tv-draw-loop, .tv-pdca circle, .tv-pdca-fill, .tv-pdca-done { animation: none; }
   .tv-toast { animation: none; opacity: 1; }
 }
+
+/* Section seam light (Tear): beams falling straight down from the edge-to-edge line, like the hero light.
+   3 teal + 2 blue (≈ 60 / 40), pale, heavily blurred, drifting sideways and breathing very slowly. */
+.tv-fall {
+  position: absolute;
+  top: -10%;
+  height: 120%;
+  border-radius: 9999px;
+  filter: blur(36px);
+  will-change: transform, opacity;
+  animation: tvFall 20s ease-in-out infinite alternate;
+}
+.tv-fall-a { left: 6%; width: 22%; background: linear-gradient(180deg, rgb(76 203 191 / 0.46), rgb(76 203 191 / 0.06) 70%, transparent); }
+.tv-fall-b { left: 24%; width: 14%; background: linear-gradient(180deg, rgb(0 136 248 / 0.3), rgb(0 136 248 / 0.05) 70%, transparent); animation-duration: 24s; animation-delay: -6s; }
+.tv-fall-c { left: 40%; width: 20%; background: linear-gradient(180deg, rgb(76 203 191 / 0.5), rgb(76 203 191 / 0.07) 70%, transparent); animation-duration: 18s; animation-delay: -3s; }
+.tv-fall-d { left: 60%; width: 15%; background: linear-gradient(180deg, rgb(0 136 248 / 0.3), rgb(0 136 248 / 0.05) 70%, transparent); animation-duration: 26s; animation-delay: -12s; }
+.tv-fall-e { left: 76%; width: 20%; background: linear-gradient(180deg, rgb(76 203 191 / 0.44), rgb(76 203 191 / 0.06) 70%, transparent); animation-duration: 22s; animation-delay: -9s; }
+@keyframes tvFall {
+  0% { transform: translateX(-6%); opacity: 0.75; }
+  100% { transform: translateX(6%); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .tv-fall { animation: none; } }

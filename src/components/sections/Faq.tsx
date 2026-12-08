@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Tear } from "@/components/ui/Tear";
 
 // Content from the live FAQ on https://tevi.co (typos corrected).
 // Each answer is a list of paragraphs.
@@ -76,7 +77,7 @@ const toJsonLd = (items: FaqItem[]) => ({
 });
 
 /** FAQ accordion. Defaults to the homepage questions; other pages pass their own `items`. */
-type FaqProps = { items?: FaqItem[]; className?: string; eyebrow?: string; title?: ReactNode; subtitle?: ReactNode; footer?: ReactNode };
+type FaqProps = { items?: FaqItem[]; className?: string; eyebrow?: string; title?: ReactNode; subtitle?: ReactNode; footer?: ReactNode; seam?: boolean };
 
 export function Faq({
   items = FAQS,
@@ -89,10 +90,12 @@ export function Faq({
   ),
   subtitle,
   footer,
+  seam = false,
 }: FaqProps) {
   const faqJsonLd = toJsonLd(items);
   return (
-    <section id="faq" className={`py-16 sm:py-24 ${className}`}>
+    <section id="faq" className={`relative isolate py-16 sm:py-24 ${className}`}>
+      {seam && <Tear />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

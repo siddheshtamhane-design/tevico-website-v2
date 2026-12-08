@@ -16,7 +16,7 @@ export default function Home() {
       <HowItWorks />
       <Outcomes />
       <Testimonials />
-      <Faq />
+      <Faq seam />
       <FinalCta />
     </>
   );

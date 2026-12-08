@@ -5,6 +5,7 @@ import { useStepCycle } from "@/components/ui/useStepCycle";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ConnectVisual, FixVisual, TakeOverVisual } from "@/components/mockups/StepVisuals";
+import { Tear } from "@/components/ui/Tear";
 
 // Each step has an illustration that shows its idea at a glance.
 const STEPS: { title: string; body: string; card: ReactNode }[] = [
@@ -37,7 +38,8 @@ export function HowItWorks() {
   const { active, reach } = useStepCycle(STEPS.length, ref, HOLD_MS, TRAVEL_MS);
 
   return (
-    <section id="our-process" className="pb-16 pt-10 sm:pb-24 sm:pt-12">
+    <section id="our-process" className="relative isolate pb-16 pt-10 sm:pb-24 sm:pt-12">
+      <Tear />
       <Container>
         <SectionHeading
           eyebrow="Our process"
@@ -84,7 +86,7 @@ export function HowItWorks() {
                 <p className={`mx-auto mt-1 max-w-xs text-sm text-foreground/80 transition-opacity duration-500 ${on ? "" : "md:opacity-60"}`}>{s.body}</p>
                 <div
                   aria-hidden
-                  className={`mt-6 transition-[box-shadow,transform,opacity] duration-500 ${on ? "-translate-y-1 shadow-[0_18px_40px_-18px_rgb(15_128_118/0.45)] ring-1 ring-primary/60" : "md:opacity-60"}`}
+                  className={`tv-pillar mt-6 ${active === i ? "is-active" : ""}`}
                 >
                   {s.card}
                 </div>

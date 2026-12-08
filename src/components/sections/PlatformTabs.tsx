@@ -556,8 +556,8 @@ export function PlatformTabs() {
   };
 
   return (
-    <section id="platform" className="relative py-16 sm:py-24">
-      {/* the seam with the section above: a long tear with light falling from it */}
+    <section id="platform" className="relative isolate py-16 sm:py-24">
+      {/* the seam with the section above: an edge-to-edge line with light falling straight down from it */}
       <Tear />
       <Container className="lg:max-w-[1280px] lg:px-10">
         <SectionHeading

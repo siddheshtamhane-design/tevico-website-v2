@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { BookOpen, Coins, FileText, Settings2, ShieldCheck, type LucideIcon } from "lucide-react";
 import { FeaturedCard, ResourceCard } from "./Cards";
+import { BlogCostArt, BlogFeaturedArt, BlogOpsArt, BlogProductArt, BlogSecurityArt } from "./BlogArt";
 
 type Cat = "Cost" | "Security" | "Operations" | "Product";
 const ICON: Record<Cat, LucideIcon> = { Cost: Coins, Security: ShieldCheck, Operations: Settings2, Product: FileText };
+const ART: Record<Cat, ReactNode> = { Cost: <BlogCostArt />, Security: <BlogSecurityArt />, Operations: <BlogOpsArt />, Product: <BlogProductArt /> };
 
 // Placeholder posts from the lo-fi Blogs page. TODO: replace with real posts.
 const POSTS: { cat: Cat; title: string }[] = [
@@ -41,12 +43,12 @@ export function BlogList() {
       </div>
       {f === "All" && (
         <div className="mt-6">
-          <FeaturedCard kicker="Blog · Featured" title="[Featured blog title]" cta="Read the post" Icon={BookOpen} />
+          <FeaturedCard kicker="Blog · Featured" title="[Featured blog title]" cta="Read the post" Icon={BookOpen} art={<BlogFeaturedArt />} />
         </div>
       )}
       <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((p, i) => (
-          <ResourceCard key={`${p.cat}-${i}`} kicker={`Blog · ${p.cat}`} title={p.title} Icon={ICON[p.cat]} />
+          <ResourceCard key={`${p.cat}-${i}`} kicker={`Blog · ${p.cat}`} title={p.title} Icon={ICON[p.cat]} art={ART[p.cat]} />
         ))}
       </div>
     </>

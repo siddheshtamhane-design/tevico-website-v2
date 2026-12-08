@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { Tear } from "@/components/ui/Tear";
 
 // Dark "Outcomes" band (Tevico dark #1F2937) — same UI as the lo-fi wireframe, lamp in Comprinno blue (#0088F8):
 // stat tiles on the left (glow + line texture + top accent), statement card on the right,
@@ -40,7 +41,8 @@ const FALLS = Array.from({ length: 22 }, (_, i) => ({
 
 export function Outcomes() {
   return (
-    <section id="experts" className="py-16 text-white sm:py-[72px]">
+    <section id="experts" className="relative isolate py-16 text-white sm:py-[72px]">
+      <Tear />
       <Container className="flex flex-col gap-8">
         <div className="flex flex-row-reverse flex-wrap items-stretch gap-x-6 gap-y-4">
           {/* statement card */}

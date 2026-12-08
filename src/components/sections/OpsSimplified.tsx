@@ -6,6 +6,7 @@ import { ArrowRight, Infinity as InfinityIcon, LayoutGrid, Users } from "lucide-
 import { Container } from "@/components/ui/Container";
 import { Torch } from "@/components/ui/Torch";
 import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Tear } from "@/components/ui/Tear";
 
 /*
  * "___Ops Simplified" — ported from the lo-fi wireframe (Tevico Website — Lo-fi Wireframes.html).
@@ -221,6 +222,7 @@ export function OpsSimplified() {
 
   return (
     <section ref={sectionRef} className="relative isolate overflow-x-clip py-16 sm:py-24">
+      <Tear />
       <Container>
         <div className="mx-auto max-w-3xl text-center">
           {/* eyebrow, same style as SectionHeading's ("How it works") */}

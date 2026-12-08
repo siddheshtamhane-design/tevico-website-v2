@@ -111,7 +111,7 @@ export function FiveSteps() {
                 </div>
                 <div
                   aria-hidden
-                  className={`ml-[60px] transition-[transform,opacity,filter] duration-500 md:ml-0 ${on ? "-translate-y-1" : "md:opacity-60 md:saturate-50"}`}
+                  className={`tv-pillar ml-[60px] md:ml-0 ${active === i ? "is-active" : ""}`}
                 >
                   {s.visual}
                 </div>

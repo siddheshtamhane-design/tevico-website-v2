@@ -217,7 +217,7 @@ function StageDiamond({ stages }: { stages: Stage[] }) {
         <p key={label} className="animate-fade-up text-lg font-bold text-secondary">
           {label}
         </p>
-        <p className="mt-0.5 text-sm text-muted">{caption}</p>
+        <p className="mt-0.5 text-sm font-medium text-[#1E2D33]">{caption}</p>
       </div>
 
       <div className="relative mt-4 flex gap-5" role="tablist" aria-label="What Tevico does">

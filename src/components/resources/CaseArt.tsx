@@ -3,16 +3,16 @@
  * gloss), each showing what its story is about. Tevico teals with Comprinno blue accents. viewBox 320 × 180.
  */
 
-const T1 = "#DBF4F2"; // pale teal
-const T2 = "#A9E7DF";
-const T3 = "#4CCBBF"; // Tevico teal
-const T4 = "#0F8076"; // deep teal
-const NAVY = "#024C66";
-const B1 = "#CFE6FB";
-const B2 = "#0088F8"; // Comprinno blue
-const W = "#FFFFFF";
+export const T1 = "#DBF4F2"; // pale teal
+export const T2 = "#A9E7DF";
+export const T3 = "#4CCBBF"; // Tevico teal
+export const T4 = "#0F8076"; // deep teal
+export const NAVY = "#024C66";
+export const B1 = "#CFE6FB";
+export const B2 = "#0088F8"; // Comprinno blue
+export const W = "#FFFFFF";
 
-function Svg({ children }: { children: React.ReactNode }) {
+export function Svg({ children }: { children: React.ReactNode }) {
   return (
     <svg viewBox="0 0 320 180" className="relative h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden>
       {children}
@@ -21,7 +21,7 @@ function Svg({ children }: { children: React.ReactNode }) {
 }
 
 /** A solid shield with a tick, its darker offset underneath. */
-function Shield({ x, y, s = 1, fill = T3, under = T4 }: { x: number; y: number; s?: number; fill?: string; under?: string }) {
+export function Shield({ x, y, s = 1, fill = T3, under = T4 }: { x: number; y: number; s?: number; fill?: string; under?: string }) {
   const d = "M0 -26 L22 -18 V2 C22 16 12 26 0 32 C-12 26 -22 16 -22 2 V-18 Z";
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -33,7 +33,7 @@ function Shield({ x, y, s = 1, fill = T3, under = T4 }: { x: number; y: number; 
 }
 
 /** A small solid card with an offset base. */
-function Card({ x, y, w, h, fill = W, under = T2 }: { x: number; y: number; w: number; h: number; fill?: string; under?: string }) {
+export function Card({ x, y, w, h, fill = W, under = T2 }: { x: number; y: number; w: number; h: number; fill?: string; under?: string }) {
   return (
     <>
       <rect x={x} y={y + 5} width={w} height={h} fill={under} />
@@ -42,7 +42,7 @@ function Card({ x, y, w, h, fill = W, under = T2 }: { x: number; y: number; w: n
   );
 }
 
-const Tick = ({ x, y, c = T3 }: { x: number; y: number; c?: string }) => (
+export const Tick = ({ x, y, c = T3 }: { x: number; y: number; c?: string }) => (
   <g transform={`translate(${x} ${y})`}>
     <circle r="7" fill={c} />
     <path d="M-3 0 L-1 2.5 L3.5 -2.5" fill="none" stroke={W} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
